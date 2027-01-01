@@ -34,5 +34,3 @@ def test_update_ui():
     assert len(app.multiselect[0].options)==5
     app.multiselect[0].set_value([]).run()
     assert app.button[0].disabled
-
-

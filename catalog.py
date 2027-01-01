@@ -158,4 +158,3 @@ def console(portable=False):
 
 if __name__ == "__main__":
     (ROOT/"AstrometricsLab.html").write_text(console(portable=True), encoding="utf-8")
-
