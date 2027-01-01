@@ -1,6 +1,6 @@
 # Astrometrics Lab
 
-Created by [Keegan (Voidveil)](https://github.com/Voidveil) · [Support development on Ko-fi](https://ko-fi.com/keegan666)
+Created by [Keegan Budavari](https://github.com/Voidveil) · [Support development on Ko-fi](https://ko-fi.com/keegan666)
 
 A Voyager-inspired offline astronomy console and companion to Quarkie. Search for **Sol**, **TRAPPIST 1-B**, **M31**, **99942**, **2004 MN4**, or **Halley**. Select a world to explore its host and sibling planets.
 
@@ -9,6 +9,18 @@ A Voyager-inspired offline astronomy console and companion to Quarkie. Search fo
 ## Open the catalog
 
 [Download AstrometricsLab.html](https://github.com/Voidveil/AstrometricsLab/releases/latest/download/AstrometricsLab.html) and open it in a current desktop browser with JavaScript and DecompressionStream support. The file includes the search index and the schematic scanner. No Python, server, or internet connection is needed for offline searches.
+
+## Spoken reports
+
+Select a record and press **Play Audio** in its details. Pause, resume, or stop the report. Changing targets stops the old report. Open **Voice** to preview a voice, set the pace, or choose a recording for the current object. Personal recordings stay in the tab until reload.
+
+The standalone HTML uses browser speech. Install a local English voice for offline playback. Browser speech availability varies by platform. The full app also supports an optional local Piper voice. No voice model or recordings are distributed with this project.
+
+### Optional local Piper setup
+
+For a compatible model you have permission to use, create a private voice folder under `%LOCALAPPDATA%/AstrometricsLab/voice` on Windows or `~/.local/share/AstrometricsLab/voice` on Linux and macOS. In that folder run `python -m venv engine` and install `piper-tts==1.9.3` using `engine/Scripts/python.exe -m pip install piper-tts==1.9.3` on Windows or `engine/bin/python -m pip install piper-tts==1.9.3` elsewhere.
+
+The [Fedcomp community model](https://github.com/sparky-vision/fedcomp) uses the files `en_US-fedcomp-medium.onnx` and `en_US-fedcomp-medium.onnx.json` beside the engine directory. Set the JSON dataset to `en_US-fedcomp-medium` and the inference length scale to 1.1. Restart the full app. **Measured** uses 1.1, and **Slow** uses 1.28. This community approximation is independent of the original performer. The local service runs on loopback and receives the spoken report in short sections.
 
 ## Focus on a star
 

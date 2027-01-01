@@ -33,7 +33,7 @@ if "updates" in st.query_params:
     def update_lock():
         return Lock()
 
-    st.caption("Created by [Keegan (Voidveil)](https://github.com/Voidveil) · [Support development on Ko-fi](https://ko-fi.com/keegan666)")
+    st.caption("Created by [Keegan Budavari](https://github.com/Voidveil) · [Support development on Ko-fi](https://ko-fi.com/keegan666)")
     st.title("Astrometrics • Catalog updates")
     st.markdown('[Return to Astrometrics](./)')
     st.caption("Refresh the local snapshot from NASA, JPL and OpenNGC. Reload the console after updating.")
@@ -54,12 +54,17 @@ if "updates" in st.query_params:
 
 if "analysis" not in st.query_params:
     import catalog
+    import local_voice
+
+    @st.cache_resource
+    def voice_engine():
+        return local_voice.start()
 
     @st.cache_resource(max_entries=1, show_spinner="Loading astrometric records…")
     def build_console(version):
-        return catalog.console()
+        return catalog.console(voice_service=voice_engine())
 
-    files = [catalog.ROOT / "star_map.js", catalog.ROOT / "console.html", catalog.ROOT / "catalog.py", *catalog.DATA.glob("*.gz"), *catalog.DATA.glob("*.csv")]
+    files = [catalog.ROOT / "readout.js", catalog.ROOT / "star_map.js", catalog.ROOT / "console.html", catalog.ROOT / "catalog.py", *catalog.DATA.glob("*.gz"), *catalog.DATA.glob("*.csv")]
     version = tuple(f.stat().st_mtime_ns for f in files)
     st.markdown("""<style>
     header, [data-testid="stSidebar"] {display:none!important}
@@ -92,7 +97,7 @@ def record_lab_event(subsystem, msg, payload=None, level="INFO"):
 # Sidebar: LCARS Control Console
 with st.sidebar:
     st.markdown("### 🔭 LCARS ASTROMETRICS")
-    st.caption("Created by [Keegan (Voidveil)](https://github.com/Voidveil) · [Support development on Ko-fi](https://ko-fi.com/keegan666)")
+    st.caption("Created by [Keegan Budavari](https://github.com/Voidveil) · [Support development on Ko-fi](https://ko-fi.com/keegan666)")
 
     st.subheader("3D Trajectory & Transit")
     star_names = stars_df["Name"].tolist()

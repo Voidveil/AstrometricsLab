@@ -58,6 +58,14 @@ def check(page, path):
     page.locator("#system button").last.click()
     expect(page.locator("#facts h1")).to_have_text("TRAPPIST-1 h")
     page.locator("#reset").click()
+    if page.locator("#playAudio").count():
+        expect(page.locator("#playAudio")).to_be_visible()
+        page.locator("#facts summary").click()
+        expect(page.get_by_label("Reading pace")).to_have_value("0.94")
+        expect(page.get_by_label("Readout voice").locator("option[value=piper]")).to_have_count(0)
+        expect(page.get_by_role("button",name="Preview voice")).to_be_visible()
+        page.locator("#facts summary").click()
+        print("Readout controls and portable voice settings OK")
     page.screenshot(path=OUT/"catalog.png")
     if os.getenv("RELEASE") not in {"v1.0.0","v1.0.1","v1.0.2"}:
         page.locator("#mapToggle").click()
@@ -84,7 +92,7 @@ def check(page, path):
     expect(page.locator("footer a.creator")).to_have_attribute("href", KOFI)
     page.set_viewport_size({"width":390,"height":844})
     page.locator("footer button").click()
-    expect(page.locator("dialog")).to_contain_text("Keegan (Voidveil)")
+    expect(page.locator("dialog")).to_contain_text("Keegan Budavari" if page.locator("#playAudio").count() else "Keegan")
     page.screenshot(path=OUT/"credits.png")
     assert not errors, errors
     page.context.set_offline(False)

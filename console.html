@@ -41,6 +41,14 @@ dialog{max-width:min(92%,540px);background:#111625;color:white;border:2px solid 
 #mapControls button:disabled{opacity:.5}
 .mapping #scale{left:10px;font-size:10px;letter-spacing:0;max-width:calc(100% - 215px)}
 @media(max-width:480px){#mapControls button{padding:6px 8px}.mapping #scale{max-width:calc(100% - 176px);bottom:8px}}
+.audioPanel{margin-top:12px;position:sticky;top:0;z-index:1;background:var(--ink);padding:5px 0}
+.audioRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.audioRow button,.audioRow summary{border-radius:22px;background:var(--lilac);color:var(--ink);font-weight:700;font-size:13px;padding:8px 13px;cursor:pointer}
+#stopAudio{background:var(--rose)}
+.audioRow details button{font-size:12px;padding:7px;margin:4px 4px 0 0}.audioRow details p{font-size:12px;margin:6px 0}.audioRow summary{color:var(--ice);background:#19243b}
+.audioRow details[open]{width:100%}
+.audioRow select{display:block;width:100%;background:#142137;color:white;border:1px solid #637198;padding:7px;margin-top:5px}
+.audioStatus:not(:empty){display:block;color:var(--ice);margin:6px 0;font-size:13px;overflow-wrap:anywhere}
 </style>
 <header><i></i><i></i><span>Astrometrics Lab</span><i></i></header>
 <nav id="nav"><a id="tools" href="?analysis=1" target="_blank" rel="noopener">Analysis ↗</a></nav>
@@ -59,9 +67,9 @@ dialog{max-width:min(92%,540px);background:#111625;color:white;border:2px solid 
 <div id="system"></div>
 </article>
 </main>
-<footer><i></i>USS Voyager &nbsp; / &nbsp; NCC-74656<i></i><a class="creator" style="color:var(--gold)" href="https://ko-fi.com/keegan666" target="_blank" rel="noopener">Keegan · Ko-fi ↗</a><i class="creator"></i><a style="color:var(--ice)" target="_blank" rel="noopener" href="?updates=1">Updates ↗</a><button onclick="document.querySelector('dialog').showModal()">Credits &amp; data</button><i></i></footer>
+<footer><i></i>USS Voyager &nbsp; / &nbsp; NCC-74656<i></i><a class="creator" style="color:var(--gold)" href="https://ko-fi.com/keegan666" target="_blank" rel="noopener">Keegan Budavari · Ko-fi ↗</a><i class="creator"></i><a style="color:var(--ice)" target="_blank" rel="noopener" href="?updates=1">Updates ↗</a><button onclick="document.querySelector('dialog').showModal()">Credits &amp; data</button><i></i></footer>
 <dialog><button style="float:right" onclick="this.parentElement.close()">Close ×</button><h2>Astrometrics Lab</h2>
-<p>Created by <a href="https://github.com/Voidveil" target="_blank" rel="noopener">Keegan (Voidveil)</a></p>
+<p>Created by <a href="https://github.com/Voidveil" target="_blank" rel="noopener">Keegan Budavari</a></p>
 <p><a href="https://ko-fi.com/keegan666" target="_blank" rel="noopener">Support development on Ko-fi ↗</a></p>
 <h3>Data sources</h3>
 <p><a href="https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html" target="_blank">NASA/JPL Small-Body Database</a> · Named asteroids, near-Earth objects, hyperbolic orbits and comets.</p><p>Offline snapshot · Use Updates to refresh the full app or download a newer portable edition. Objects can appear in multiple surveys. Counts refer to records. Detection status reflects the individual survey. Blank measurements are omitted.</p>
@@ -130,6 +138,7 @@ function more(){
 list.onscroll=()=>{if(list.scrollHeight-list.scrollTop-list.clientHeight<140)more()}
 function go(o){group='All';q.placeholder=initialHint;q.value=o.name;search();select(o)}
 function select(o){
+ stopReport()
  current=o
  if(mapOpen)focusMap(o)
  for(const b of list.children)b.classList.toggle('active',!!o&&o===b.item)
@@ -147,7 +156,7 @@ function select(o){
   for(const [k,v] of Object.entries(o.host?{'Host star':o.host,...o.fields}:o.fields)){
    const row=el('div','');row.append(el('dt',k),el('dd',v));dl.append(row)
   }
-  facts.append(el('small',o.source),el('h1',o.name),el('div',o.kind,'tag'),dl)
+  facts.append(el('small',o.source),el('h1',o.name),el('div',o.kind,'tag'),audioControls(o),dl)
   if(o.note)facts.append(el('p',o.note))
   if(o.aliases)facts.append(el('p',o.aliases.split('|').filter(Boolean).join(' · ')))
  }
@@ -264,6 +273,7 @@ function draw(){
  c.fillStyle='#b4eaff';c.font='12px Consolas,monospace';c.textAlign='right';c.fillText(o.name.toUpperCase(),w-20,Y-R*1.3-7,w*.43)
 }
 __STAR_MAP__
+__READOUT__
 search()
 new ResizeObserver(draw).observe($('space'))
 </script></html>
