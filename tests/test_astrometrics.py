@@ -1,5 +1,6 @@
 import os
 import sys
+import numpy as np
 
 ASTRO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ASTRO_DIR not in sys.path:
@@ -30,6 +31,12 @@ def test_search_and_relativistic_transit():
     s_hit, p_hit = search_stars_and_planets("TRAPPIST", stars, planets)
     assert len(s_hit) >= 1
     assert len(p_hit) >= 3
+    stars.loc[0, "Constellation"] = np.nan
+    sol, planets_hit = search_stars_and_planets("Sol", stars, planets)
+    assert "Sol (Sun)" in sol["Name"].values
+    assert "Earth" in planets_hit["Name"].values
+    _, planets_hit = search_stars_and_planets("Trappist 1-E", stars, planets)
+    assert "TRAPPIST-1 e" in planets_hit["Name"].values
 
     x, y, z = galactic_to_galactocentric_xyz(0.0, 0.0, 0.0)
     assert abs(x + 26670.0) < 1e-6

@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 import numpy as np
 import pandas as pd
@@ -77,11 +78,18 @@ def generate_spiral_arms_xyz(n_pts=300):
 
 def search_stars_and_planets(query, stars_df, planets_df):
     """Filters both star and planet catalogs by a case-insensitive search string."""
-    q = str(query or "").strip().lower()
+    def normalize(text):
+        return re.sub(r"[^a-z0-9]", "", str(text).casefold())
+
+    q = normalize(query or "")
     if not q:
         return stars_df, planets_df
-    s_mask = stars_df.apply(lambda r: q in " ".join(r.astype(str)).lower(), axis=1)
-    p_mask = planets_df.apply(lambda r: q in " ".join(r.astype(str)).lower(), axis=1)
+
+    def matches(row):
+        return any(q in normalize(value) for value in row if pd.notna(value))
+
+    s_mask = stars_df.apply(matches, axis=1)
+    p_mask = planets_df.apply(matches, axis=1)
     return stars_df[s_mask], planets_df[p_mask]
 
 
