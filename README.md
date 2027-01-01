@@ -10,6 +10,14 @@ A Voyager-inspired offline astronomy console and companion to Quarkie. Search fo
 
 [Download AstrometricsLab.html](https://github.com/Voidveil/AstrometricsLab/releases/latest/download/AstrometricsLab.html) and open it in a current desktop browser with JavaScript and DecompressionStream support. The file includes the search index and the schematic scanner. No Python, server, or internet connection is needed for offline searches.
 
+## Focus on a star
+
+Open **Star map** in the scan panel. Click or tap a point or label to center it, zoom in, and open its record. You can also search or choose a result while the map is open. **Overview** restores the full sky, **Focus** recenters the selection, and **Object scan** returns to the illustration.
+
+The map plots Galactic longitude and latitude for reference stars and planet hosts. A selected planet uses its host direction. Sol is the local reference point. A deep-sky object or detection with sky coordinates can be located through search. The map does not compute moving Solar System positions.
+
+In **Analysis**, click a marker on the 3D or all-sky chart or use the target selector to distinguish overlapping stars. **Reset view** returns to the full map. These chart controls are independent of the transit calculator.
+
 ## Run the full app
 
 Download and extract the repository to a writable folder. Install Python 3.10–3.13 with pip and venv. The first launch needs internet access and space for Python dependencies in your user profile.
@@ -30,7 +38,7 @@ From the project directory, `python refresh.py` fetches all feeds. Run `python c
 
 ## Coverage and credits
 
-The first release has 117,293 searchable records. Different surveys can describe the same object. The catalog is a snapshot with selected fields and does not cover every known celestial object. All scans are generated illustrations.
+The first release has 117,293 searchable records. Different surveys can describe the same object. The catalog is a snapshot with selected fields and does not cover every known celestial object. Object scans are generated illustrations. The star map uses catalog coordinates.
 
 - This project uses the [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/), operated by Caltech under contract with NASA through the Exoplanet Exploration Program. Composite planet parameters, TESS Objects of Interest and cumulative Kepler Objects of Interest are retrieved through TAP. Candidate, false-positive and confirmed classifications are survey-specific. Masses may be estimates.
 - [NASA/JPL Small-Body Database](https://ssd-api.jpl.nasa.gov/doc/sbdb_query.html) supplies named asteroids, comets, near-Earth and hyperbolic objects. Use the external JPL lookup for other designations. Orbital elements refer to the listed epoch.

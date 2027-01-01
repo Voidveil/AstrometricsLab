@@ -7,6 +7,7 @@ import plotly.express as px
 import streamlit as st
 
 from lcars_theme import LCARS_CSS
+from focus_maps import focus_map
 from lab_logger import LOG_DIR, log_lab_telemetry, list_lab_logs, read_log_tail
 from astrometrics_core import (
     QUARKIE_PHYSICS_AVAILABLE,
@@ -58,7 +59,7 @@ if "analysis" not in st.query_params:
     def build_console(version):
         return catalog.console()
 
-    files = [catalog.ROOT / "console.html", catalog.ROOT / "catalog.py", *catalog.DATA.glob("*.gz"), *catalog.DATA.glob("*.csv")]
+    files = [catalog.ROOT / "star_map.js", catalog.ROOT / "console.html", catalog.ROOT / "catalog.py", *catalog.DATA.glob("*.gz"), *catalog.DATA.glob("*.csv")]
     version = tuple(f.stat().st_mtime_ns for f in files)
     st.markdown("""<style>
     header, [data-testid="stSidebar"] {display:none!important}
@@ -289,7 +290,7 @@ with tab_gal:
         template="plotly_dark", paper_bgcolor="#0a0e1a", height=580,
         margin=dict(l=0, r=0, t=45, b=0),
     )
-    st.plotly_chart(fig_gal, width="stretch")
+    st.iframe(focus_map(fig_gal, len(fig_gal.data)-2, is_3d=True), height=680, alt="3D star map")
 
 with tab_sky:
     st.subheader("All-Sky Galactic Coordinate Projection (Mollweide)")
@@ -312,7 +313,7 @@ with tab_sky:
         hovertemplate="<b>%{text}</b><br>Gal l=%{lon:.2f}°, b=%{lat:.2f}°<extra></extra>",
     ))
     fig_moll.update_geos(
-        projection_type="mollweide", showcoastlines=False, showland=False,
+        projection_type="mollweide", showcoastlines=False, showland=False, showlakes=False, showocean=False, showcountries=False, showrivers=False,
         bgcolor="#05070d",
         lataxis=dict(showgrid=True, gridcolor="#1e293b", dtick=30),
         lonaxis=dict(showgrid=True, gridcolor="#1e293b", dtick=30),
@@ -322,7 +323,7 @@ with tab_sky:
         template="plotly_dark", paper_bgcolor="#0a0e1a", height=520,
         margin=dict(l=10, r=10, t=45, b=10),
     )
-    st.plotly_chart(fig_moll, width="stretch")
+    st.iframe(focus_map(fig_moll, 0), height=620, alt="All-sky star map")
 
 with tab_compact:
     st.subheader("Relativistic Compact Objects & TOV Equation of State Scan")

@@ -150,6 +150,9 @@ def console(portable=False):
     payload = json.dumps(records(),ensure_ascii=False,separators=(",",":")).encode()
     html = (ROOT/"console.html").read_text(encoding="utf-8-sig").replace(
         "__CATALOG__",base64.b64encode(gzip.compress(payload,compresslevel=3)).decode())
+    sky = {r["Name"]:[float(r["Gal_Lon_deg"]),float(r["Gal_Lat_deg"])] for r in rows("stars_catalog")}
+    script = (ROOT/"star_map.js").read_text(encoding="utf8")
+    html = html.replace("__STAR_MAP__",script.replace("__REFERENCE_SKY__",json.dumps(sky).replace("<", r"\u003c")))
     if portable:
         html = html.replace("?analysis=1","https://github.com/Voidveil/AstrometricsLab").replace("Analysis ↗","Full app ↗")
         html = html.replace("?updates=1","https://github.com/Voidveil/AstrometricsLab/releases/latest")
@@ -157,4 +160,4 @@ def console(portable=False):
 
 
 if __name__ == "__main__":
-    (ROOT/"AstrometricsLab.html").write_text(console(portable=True), encoding="utf-8")
+    (ROOT/"AstrometricsLab.html").write_text(console(portable=True), encoding="utf-8", newline="\n")

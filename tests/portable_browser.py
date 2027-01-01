@@ -59,6 +59,26 @@ def check(page, path):
     expect(page.locator("#facts h1")).to_have_text("TRAPPIST-1 h")
     page.locator("#reset").click()
     page.screenshot(path=OUT/"catalog.png")
+    if os.getenv("RELEASE") not in {"v1.0.0","v1.0.1","v1.0.2"}:
+        page.locator("#mapToggle").click()
+        canvas = page.locator("#view")
+        box = canvas.bounding_box()
+        # TRAPPIST-1's direction in the reference table, on the full-sky grid.
+        w,h = box["width"],box["height"]
+        canvas.click(position={"x":w/2-69.71*(w-24)/360,"y":h/2+56.63*(h-104)/180})
+        expect(page.locator("#facts h1")).to_have_text("TRAPPIST-1")
+        expect(page.locator("#scale")).to_contain_text("3×")
+        page.locator("#closer").click()
+        expect(page.locator("#scale")).to_contain_text("6×")
+        page.locator("#system button").last.click()
+        expect(page.locator("#facts h1")).to_have_text("TRAPPIST-1 h")
+        expect(page.locator("#scale")).to_contain_text("Host direction")
+        page.screenshot(path=OUT/"focus.png")
+        page.locator("#overview").click()
+        expect(page.locator("#scale")).to_contain_text("1×")
+        page.locator("#mapToggle").click()
+        expect(page.locator("#scale")).to_contain_text("Schematic")
+        print("Click focus, zoom, host, overview and object scan OK")
     expect(page.locator("#tools")).to_have_attribute("href","https://github.com/Voidveil/AstrometricsLab")
     expect(page.locator("footer a[href*=releases]")).to_have_count(1)
     expect(page.locator("footer a.creator")).to_have_attribute("href", KOFI)
@@ -82,7 +102,10 @@ def main():
             path = Path(folder) / path.name
             with urlopen(url, timeout=90) as stream:
                 path.write_bytes(stream.read())
-        print(version or "local", hashlib.sha256(path.read_bytes()).hexdigest())
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        print(version or "local", digest)
+        if os.getenv("GITHUB_EVENT_NAME")=="release":
+            assert path.read_bytes()==(ROOT/"AstrometricsLab.html").read_bytes(), "Release differs from the tagged HTML"
         engine = os.getenv("ENGINE","chromium")
         browser = getattr(pw,engine).launch(channel=os.getenv("BROWSER_CHANNEL"))
         page = browser.new_page(viewport={"width":1440,"height":900})
