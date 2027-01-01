@@ -32,6 +32,7 @@ if "updates" in st.query_params:
     def update_lock():
         return Lock()
 
+    st.caption("Created by [Keegan (Voidveil)](https://github.com/Voidveil) · [Support development on Ko-fi](https://ko-fi.com/keegan666)")
     st.title("Astrometrics • Catalog updates")
     st.markdown('[Return to Astrometrics](./)')
     st.caption("Refresh the local snapshot from NASA, JPL and OpenNGC. Reload the console after updating.")
@@ -90,7 +91,7 @@ def record_lab_event(subsystem, msg, payload=None, level="INFO"):
 # Sidebar: LCARS Control Console
 with st.sidebar:
     st.markdown("### 🔭 LCARS ASTROMETRICS")
-    st.caption("Stellar, Planetary & Relativistic Observatory")
+    st.caption("Created by [Keegan (Voidveil)](https://github.com/Voidveil) · [Support development on Ko-fi](https://ko-fi.com/keegan666)")
 
     st.subheader("3D Trajectory & Transit")
     star_names = stars_df["Name"].tolist()

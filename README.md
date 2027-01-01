@@ -1,5 +1,7 @@
 # Astrometrics Lab
 
+Created by [Keegan (Voidveil)](https://github.com/Voidveil) · [Support development on Ko-fi](https://ko-fi.com/keegan666)
+
 A Voyager-inspired offline astronomy console and companion to Quarkie. Search for **Sol**, **TRAPPIST 1-B**, **M31**, **99942**, **2004 MN4**, or **Halley**. Select a world to explore its host and sibling planets.
 
 ![Astrometrics Lab with Sol selected](preview.png)

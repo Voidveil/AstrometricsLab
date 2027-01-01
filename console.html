@@ -33,7 +33,7 @@ p{color:#c4d2e2;line-height:1.5;font-size:14px}
 footer{color:var(--lilac);margin-top:10px;align-items:flex-end;font-size:16px;letter-spacing:1px}footer:before{transform:scaleY(-1);height:22px;border-color:var(--lilac)}footer i{height:12px;background:var(--rose)}footer button{font:inherit;color:var(--gold)}
 dialog{max-width:min(92%,540px);background:#111625;color:white;border:2px solid var(--lilac);border-radius:24px}dialog::backdrop{background:#000a}dialog a,dialog button{color:var(--gold)}
 @media(max-width:1050px){body{padding:14px}nav{margin-left:0;margin-top:6px;flex-wrap:wrap}nav button,#tools{font-size:15px;text-align:center;padding:8px}header{height:39px}header:before{height:23px;border-left-width:42px;width:40px}main{gap:12px;grid-template-columns:240px 1fr}#instrument{grid-template-columns:1fr 225px;gap:10px}}
-@media(max-width:800px){main{display:block;height:auto}#list{max-height:145px;margin-bottom:14px}#instrument{display:block}#space{height:310px}#facts{padding:12px 4px}header span{font-size:23px}header:before,footer:before{width:14px;border-left-width:20px}footer{font-size:13px}.line{font-size:15px}#system{flex-wrap:wrap}#system button{min-width:75px}}
+@media(max-width:800px){footer .creator{display:none}main{display:block;height:auto}#list{max-height:145px;margin-bottom:14px}#instrument{display:block}#space{height:310px}#facts{padding:12px 4px}header span{font-size:23px}header:before,footer:before{width:14px;border-left-width:20px}footer{font-size:13px}.line{font-size:15px}#system{flex-wrap:wrap}#system button{min-width:75px}}
 </style>
 <header><i></i><i></i><span>Astrometrics Lab</span><i></i></header>
 <nav id="nav"><a id="tools" href="?analysis=1" target="_blank" rel="noopener">Analysis ↗</a></nav>
@@ -50,8 +50,11 @@ dialog{max-width:min(92%,540px);background:#111625;color:white;border:2px solid 
 <div id="system"></div>
 </article>
 </main>
-<footer><i></i>USS Voyager &nbsp; / &nbsp; NCC-74656<i></i><a style="color:var(--ice)" target="_blank" rel="noopener" href="?updates=1">Updates ↗</a><button onclick="document.querySelector('dialog').showModal()">Data sources</button><i></i></footer>
-<dialog><button style="float:right" onclick="this.parentElement.close()">Close ×</button><h2>Catalog access</h2>
+<footer><i></i>USS Voyager &nbsp; / &nbsp; NCC-74656<i></i><a class="creator" style="color:var(--gold)" href="https://ko-fi.com/keegan666" target="_blank" rel="noopener">Keegan · Ko-fi ↗</a><i class="creator"></i><a style="color:var(--ice)" target="_blank" rel="noopener" href="?updates=1">Updates ↗</a><button onclick="document.querySelector('dialog').showModal()">Credits &amp; data</button><i></i></footer>
+<dialog><button style="float:right" onclick="this.parentElement.close()">Close ×</button><h2>Astrometrics Lab</h2>
+<p>Created by <a href="https://github.com/Voidveil" target="_blank" rel="noopener">Keegan (Voidveil)</a></p>
+<p><a href="https://ko-fi.com/keegan666" target="_blank" rel="noopener">Support development on Ko-fi ↗</a></p>
+<h3>Data sources</h3>
 <p><a href="https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html" target="_blank">NASA/JPL Small-Body Database</a> · Named asteroids, near-Earth objects, hyperbolic orbits and comets.</p><p>Offline snapshot · Use Updates to refresh the full app or download a newer portable edition. Objects can appear in multiple surveys. Counts refer to records. Detection status reflects the individual survey. Blank measurements are omitted.</p>
 <p><a target="_blank" href="https://exoplanetarchive.ipac.caltech.edu/">NASA Exoplanet Archive</a> · Composite planet parameters, TESS Objects of Interest and cumulative Kepler Objects of Interest. Host values come from a planet record or the local lab catalog. Mass estimates may be inferred.</p>
 <p><a target="_blank" href="https://github.com/mattiaverga/OpenNGC">OpenNGC by Mattia Verga</a> · Selected fields formatted for display under <a target="_blank" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
