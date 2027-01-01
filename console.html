@@ -1,0 +1,246 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astrometrics Lab</title>
+<style>
+*{box-sizing:border-box}body{--gold:#ffb65e;--ice:#9de3fa;--lilac:#b6a1fb;--rose:#ed8980;--ink:#05060d;background:var(--ink);color:#eef6ff;margin:0;padding:18px 24px;font:15px 'Segoe UI',sans-serif}
+button,input{font:inherit;color:inherit;border:0;background:none;min-width:0}button{cursor:pointer}button:hover{filter:brightness(1.22);background-color:#1e2942}button:focus-visible,input:focus-visible{outline:2px solid white;outline-offset:-2px}
+header,footer,nav,.line,.bar,.search,#system{display:flex;align-items:center;gap:6px}
+header,h1,h2,nav,.tag,.label,footer,#tools{font-family:'Agency FB','Arial Narrow','Bahnschrift Condensed',sans-serif;font-weight:700;text-transform:uppercase}
+header{height:56px;align-items:flex-start;color:var(--gold)}header:before,footer:before{content:'';width:117px;height:42px;border:solid var(--gold);border-width:14px 0 0 65px;border-radius:54px 0 0 0}
+header i,footer i,.line i{background:var(--lilac);height:14px;flex:1}header i:nth-child(2){background:var(--rose);flex:.25}header i:last-child,footer i:last-child{background:var(--gold);flex:0 0 5%;border-radius:0 20px 20px 0}
+header span{font-size:clamp(26px,3vw,45px);line-height:1;margin:-7px 8px 0;letter-spacing:1px}
+nav{margin:-14px 0 14px 80px;gap:5px}nav button,#tools{background:var(--lilac);color:#070912;padding:8px 14px;flex:1;font-size:17px;white-space:nowrap;text-align:right;text-transform:uppercase;font-weight:bold}
+nav button:first-child{border-radius:23px 0 0 23px}nav button:nth-child(3n){background:#89b6eb}nav button:nth-child(4){background:var(--rose)}nav button.on{background:var(--gold);box-shadow:inset 0 -4px #ffedc9}#tools{background:#ffd6a3;border-radius:0 22px 22px 0;text-decoration:none}
+main{display:grid;grid-template-columns: minmax(275px,23%) 1fr;gap:22px;height:calc(100dvh - 190px);min-height:525px}
+aside,article{display:flex;flex-direction:column;min-width:0;min-height:0}
+.search{border:2px solid var(--gold);border-radius:26px;background:#131620;padding:0 12px;height:46px;flex:none;color:var(--gold)}
+input{width:100%;font-size:16px;color:white;height:100%}input::placeholder{color:#bcc1d1}.search button{font-size:24px}
+.bar,small,.mono{font:12px Consolas,monospace;letter-spacing:1px;color:var(--ice);text-transform:uppercase}.bar{justify-content:space-between;margin:14px 0 10px}.bar button{color:var(--gold)}
+#list,#facts,#system{overflow:auto;scrollbar-color:#796e9a #111424;scrollbar-width:thin}
+#list button{width:100%;text-align:left;padding:10px 13px;display:block;border-left:6px solid #676898;border-bottom:2px solid var(--ink);background-color:#111625}
+#list button.active{background:#332a23;border-color:var(--gold);color:var(--gold)}#list b{display:block;font-size:16px;overflow-wrap:anywhere}#list small{display:block;margin-top:3px;color:#b4bfe1;font-size:11px}
+.line{color:var(--gold);font-size:18px;gap:10px}.line i{height:7px;border-radius:8px;background:#686ca0}.line i:first-child{flex:0 0 32px;background:var(--gold)}
+#instrument{display:grid;grid-template-columns:1fr minmax(250px,31%);flex:1;min-height:0;margin:10px 0 16px;gap:16px}
+#space{position:relative;min-width:0;overflow:hidden;border-radius:38px 4px 4px 4px;background:#050c18}
+canvas{width:100%;height:100%;position:absolute;inset:0}
+#lock{position:absolute;top:20px;left:24px;color:var(--ice)}#scale{position:absolute;bottom:16px;left:22px;color:#96beda;font-size:11px}
+#facts{padding:3px 10px 5px 0}h1{text-transform:none;font-size:clamp(30px,3vw,48px);line-height:1.04;margin:6px 0;color:var(--gold);overflow-wrap:anywhere}
+.tag{color:var(--lilac);font-size:19px;letter-spacing:.6px}
+dl{margin:14px 0}dl div{display:flex;justify-content:space-between;border-bottom:1px solid #28334a;padding:8px 0;gap:10px;font-size:14px}dt{color:#b3c7df}dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere}
+p{color:#c4d2e2;line-height:1.5;font-size:14px}
+#system{gap:5px;padding:10px 0;min-height:82px}#system button{flex:1;background:#171d30;padding:10px;min-width:max-content;border-bottom:4px solid var(--lilac);font-weight:600}
+#system button.active{color:var(--gold);border-color:var(--gold);background:#35271d}
+.orb{display:block;margin:0 auto 6px;height:17px;width:17px;border-radius:50%;background:radial-gradient(circle at 30% 25%,white,var(--c) 34%,#101427 85%)}
+footer{color:var(--lilac);margin-top:10px;align-items:flex-end;font-size:16px;letter-spacing:1px}footer:before{transform:scaleY(-1);height:22px;border-color:var(--lilac)}footer i{height:12px;background:var(--rose)}footer button{font:inherit;color:var(--gold)}
+dialog{max-width:min(92%,540px);background:#111625;color:white;border:2px solid var(--lilac);border-radius:24px}dialog::backdrop{background:#000a}dialog a,dialog button{color:var(--gold)}
+@media(max-width:1050px){body{padding:14px}nav{margin-left:0;margin-top:6px;flex-wrap:wrap}nav button,#tools{font-size:15px;text-align:center;padding:8px}header{height:39px}header:before{height:23px;border-left-width:42px;width:40px}main{gap:12px;grid-template-columns:240px 1fr}#instrument{grid-template-columns:1fr 225px;gap:10px}}
+@media(max-width:800px){main{display:block;height:auto}#list{max-height:145px;margin-bottom:14px}#instrument{display:block}#space{height:310px}#facts{padding:12px 4px}header span{font-size:23px}header:before,footer:before{width:14px;border-left-width:20px}footer{font-size:13px}.line{font-size:15px}#system{flex-wrap:wrap}#system button{min-width:75px}}
+</style>
+<header><i></i><i></i><span>Astrometrics Lab</span><i></i></header>
+<nav id="nav"><a id="tools" href="?analysis=1" target="_blank" rel="noopener">Analysis ↗</a></nav>
+<main>
+<aside>
+<div class="search"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><input id="q" aria-label="Search catalog" placeholder="Sol, Trappist 1-B, M31…" autocomplete="off"><button id="clear" aria-label="Clear search">×</button></div>
+<div class="bar"><span id="count" aria-live="polite">Indexing records…</span><button id="reset">Reset</button></div>
+<div id="list"></div>
+</aside>
+<article>
+<div class="line label"><i></i>Astrometric scan<i></i><span class="mono" id="sector"></span></div>
+<div id="instrument"><div id="space"><canvas id="view"></canvas><span id="lock" class="mono"></span><span class="mono" id="scale">Schematic • not to scale</span></div><div id="facts" aria-live="polite"></div></div>
+<div class="line label"><i></i><span id="related"></span><i></i></div>
+<div id="system"></div>
+</article>
+</main>
+<footer><i></i>USS Voyager &nbsp; / &nbsp; NCC-74656<i></i><a style="color:var(--ice)" target="_blank" rel="noopener" href="?updates=1">Updates ↗</a><button onclick="document.querySelector('dialog').showModal()">Data sources</button><i></i></footer>
+<dialog><button style="float:right" onclick="this.parentElement.close()">Close ×</button><h2>Catalog access</h2>
+<p><a href="https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html" target="_blank">NASA/JPL Small-Body Database</a> · Named asteroids, near-Earth objects, hyperbolic orbits and comets.</p><p>Offline snapshot · Use Updates to refresh the full app or download a newer portable edition. Objects can appear in multiple surveys. Counts refer to records. Detection status reflects the individual survey. Blank measurements are omitted.</p>
+<p><a target="_blank" href="https://exoplanetarchive.ipac.caltech.edu/">NASA Exoplanet Archive</a> · Composite planet parameters, TESS Objects of Interest and cumulative Kepler Objects of Interest. Host values come from a planet record or the local lab catalog. Mass estimates may be inferred.</p>
+<p><a target="_blank" href="https://github.com/mattiaverga/OpenNGC">OpenNGC by Mattia Verga</a> · Selected fields formatted for display under <a target="_blank" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+<p>Lab reference values are illustrative. The scan is procedural artwork. The Analysis workspace uses the original smaller reference sample.</p></dialog>
+<script type="module">
+const $=id=>document.getElementById(id), q=$('q'), list=$('list')
+const bytes=Uint8Array.from(atob('__CATALOG__'),c=>c.charCodeAt(0))
+const data=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'')
+const names=new Map(),families=new Map()
+for(const o of data){
+  names.set(o.name,o)
+  o.keys=[o.name,...o.aliases.split('|')].filter(Boolean).map(norm)
+  o.hostKey=norm(o.host)
+  o.text=norm([o.kind,o.host,o.note,o.source,...Object.values(o.fields)].join(' '))
+  if(o.host){
+    if(!families.has(o.host))families.set(o.host,[])
+    families.get(o.host).push(o)
+  }
+}
+for(const family of families.values())family.sort((a,b)=>parseFloat(a.fields.Orbit||Infinity)-parseFloat(b.fields.Orbit||Infinity)||a.name.localeCompare(b.name))
+const featured=['Sol (Sun)','TRAPPIST-1','TRAPPIST-1 b','Earth','Sagittarius A*','NGC 224','Proxima Centauri b','Saturn','NGC 1976','Vega','Crab Pulsar'].map(n=>names.get(n)).filter(Boolean)
+let current,group='All',matches=[],cursor=0
+function el(tag,text,cls=''){
+ const node=document.createElement(tag);node.textContent=text;node.className=cls;return node
+}
+function button(text,action){const b=el('button',text);b.onclick=action;return b}
+for(const label of ['All','Stars','Planets','Objects','Detections','Deep sky','Compact']){
+ const b=button(label,()=>{group=label;search()});$('nav').insertBefore(b,$('tools'))
+}
+function search(){
+ const key=norm(q.value).replace(/^(asteroid|comet|galaxy|planet|pulsar)s$/, '$1').replace(/^galaxies$/, 'galaxy')
+ for(const b of document.querySelectorAll('nav button'))b.classList.toggle('on',b.textContent===group)
+ const buckets=[[],[],[],[],[]]
+ for(const o of data){
+   if(group!=='All'&&o.group!==group)continue
+   const rank=!key?0:o.keys[0]===key?0:o.keys.includes(key)?(o.group==='Objects'&&key==='ceres'?1:0):o.keys.some(k=>k.startsWith(key))?2:
+      o.hostKey===key?2:o.keys.some(k=>k.includes(key))?3:o.text.includes(key)?4:-1
+   if(rank>=0)buckets[rank].push(o)
+ }
+ matches=buckets.flat()
+ if(group==='Objects'&&!key){
+    const top=['Ceres','Vesta','Apophis','Bennu','Halley','Oumuamua'].map(s=>matches.find(o=>o.keys.includes(norm(s)))).filter(Boolean)
+    matches=[...new Set([...top,...matches])]
+ }
+ if(!key)matches=[...new Set([...featured.filter(x=>matches.includes(x)),...matches])]
+ $('count').textContent=matches.length.toLocaleString('en-US')+(matches.length===1?' record':' records')
+ list.replaceChildren();list.scrollTop=0;cursor=0;more()
+ select(matches[0])
+}
+function more(){
+ const end=Math.min(cursor+60,matches.length)
+ while(cursor<end){
+   const o=matches[cursor++],b=button('',()=>select(o))
+   b.item=o;b.append(el('b',o.name),el('small',o.kind));list.append(b)
+ }
+}
+list.onscroll=()=>{if(list.scrollHeight-list.scrollTop-list.clientHeight<140)more()}
+function go(o){group='All';q.value=o.name;search();select(o)}
+function select(o){
+ current=o
+ for(const b of list.children)b.classList.toggle('active',o===b.item)
+ const facts=$('facts'),system=$('system')
+ facts.replaceChildren();system.replaceChildren();facts.scrollTop=0
+ $('sector').textContent=o?.group||'No target'
+ $('lock').textContent=o?'◈  Target lock':''
+ $('related').textContent='Quick access'
+ if(!o){
+  facts.append(el('h1','No match'),el('p','Try another designation, or reset to search all categories.'),button('Reset search',reset))
+ }else{
+  const dl=el('dl','')
+  for(const [k,v] of Object.entries(o.host?{'Host star':o.host,...o.fields}:o.fields)){
+   const row=el('div','');row.append(el('dt',k),el('dd',v));dl.append(row)
+  }
+  facts.append(el('small',o.source),el('h1',o.name),el('div',o.kind,'tag'),dl)
+  if(o.note)facts.append(el('p',o.note))
+  if(o.aliases)facts.append(el('p',o.aliases.split('|').filter(Boolean).join(' · ')))
+ }
+ if(!o||o.group==='Objects'||group==='Objects'){
+   const a=el('a','Search JPL small bodies ↗')
+   a.href='https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr='+encodeURIComponent(o?.fields.Designation||q.value)
+   a.target='_blank';a.rel='noopener';a.style.color='var(--gold)';facts.append(el('p',''),a)
+ }
+ const host=o?.host||o?.name, family=families.get(host)
+ if(family)$('related').textContent=host+'  /  '+family.length+' worlds'
+ for(const x of family?[names.get(host),...family].filter(Boolean):featured.slice(0,6)){
+   const b=button('',()=>go(x)),orb=el('span','','orb')
+   orb.style.setProperty('--c',color(x));b.append(orb,document.createTextNode(x.name.startsWith(host+' ')?x.name.slice(host.length):x.name))
+   b.classList.toggle('active',x===o);system.append(b)
+ }
+ system.scrollLeft=Math.max(0,(system.querySelector('.active')?.offsetLeft||0)-system.offsetLeft-system.clientWidth/2)
+ draw()
+}
+function reset(){group='All';q.value='';search();q.focus()}
+$('reset').onclick=reset;$('clear').onclick=()=>{q.value='';search();q.focus()}
+q.oninput=search
+q.onkeydown=e=>{if(e.key==='Escape')reset();if(e.key==='Enter'&&matches.length)select(matches[0]);if(e.key==='ArrowDown')list.firstChild?.focus()}
+
+function color(o){
+ if(o.group==='Stars')return parseFloat(o.fields.Temperature?.replaceAll(',',''))<4000?'#ff6034':o.name==='Sol (Sun)'?'#ffa729':'#99cbff'
+ return ({Mars:'#d36132',Earth:'#459efb',Saturn:'#e1c381',Uranus:'#5cdce7',Neptune:'#2b61ea',Jupiter:'#c08358'})[o.name]||['#e59363','#99bbdf','#b58883','#daaa80'][o.name.length%4]
+}
+function draw(){
+ const canvas=$('view'),w=canvas.clientWidth,h=canvas.clientHeight
+ if(!w||!h)return
+ const d=Math.min(2,devicePixelRatio),c=canvas.getContext('2d')
+ canvas.width=w*d;canvas.height=h*d;c.scale(d,d)
+ let seed=1701
+ function random(){seed=seed*16807%2147483647;return seed/2147483647}
+ const X=w*.5,Y=h*.49,R=Math.min(w,h)*.236,tau=Math.PI*2
+ function glow(x,y,r,col){
+  const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'transparent')
+  c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)
+ }
+ function ring(r,col,ratio=1,tilt=0,start=0,end=tau){
+   c.strokeStyle=col;c.beginPath();c.ellipse(X,Y,r,r*ratio,tilt,start,end);c.stroke()
+ }
+ glow(X,Y,w*.88,'#12325b')
+ for(let i=0;i<150;i++){
+   const x=random()*w,y=h*.72-x*h*.48/w+(random()-.5)*h*.3
+   glow(x,y,random()*90+24,i%2?'#52489321':'#347aae22')
+ }
+ for(let i=0;i<3200;i++){
+   const x=random()*w,y=i%2?random()*h:h*.72-x*h*.48/w+(random()+random()-1)*h*.36
+   c.fillStyle='rgba(195,222,255,'+random()+')';c.fillRect(x,y,1,1)
+   if(i%95===0){glow(x,y,7,'#89cfff');c.fillStyle='white';c.fillRect(x-1,y-1,2,2)}
+ }
+ c.strokeStyle='#61bde436'
+ for(let i=-8;i<=8;i++){
+   const dx=w*i/12,dy=h*i/12
+   c.beginPath();c.moveTo(X+dx,0);c.quadraticCurveTo(X+dx*.45,Y,X+dx,h);c.stroke()
+   c.beginPath();c.moveTo(0,Y+dy);c.quadraticCurveTo(X,Y+dy*.6,w,Y+dy);c.stroke()
+ }
+ if(!current)return
+ const o=current,col=color(o),sun=o.group==='Stars',hole=o.kind.includes('Black Hole'),deep=o.group==='Deep sky'&&o.kind!=='Star'
+ ring(R*1.53,'#81d3ff66');ring(R*1.6,'#81d3ff33')
+ for(let i=0;i<120;i++)ring(R*(i%5?1.56:1.59),'#89defb99',1,0,i*tau/120,i*tau/120+.007)
+ for(let i=0;i<4;i++){c.lineWidth=3;ring(R*1.38,'#91dbfb',1,0,i*tau/4-.14,i*tau/4+.14)}
+ c.lineWidth=1
+ if(o.kind.toLowerCase().includes('comet')){
+   for(let i=0;i<100;i++)glow(X+i*R*.019,Y-i*R*.016,R*(.35+i*.004),'#6bddff22')
+ }
+ if(deep && o.kind.includes('Galaxy')){
+   glow(X,Y,R*1.5,'#9078cc')
+   for(let i=0;i<12000;i++){
+     const a=random(),t=a*6+i%3*tau/3+random()*.7,r=R*a*1.35,x=Math.cos(t)*r,y=Math.sin(t)*r*.52+(random()-.5)*R*.18
+     c.fillStyle=i%3?'#cddfff88':'#ffdfbb88';c.fillRect(X+x*.86+y*.5,Y+y*.86-x*.5,1,1)
+   }
+   glow(X,Y,R*.56,'#fff2c6');glow(X,Y,R*.23,'white') }else if(deep){
+   const cluster=o.kind.includes('cluster')
+   for(let i=0;i<(cluster?1700:440);i++){
+     const a=random()*tau,r=R*(cluster?random()**2:random()*.75+.23)
+     const x=X+Math.cos(a)*r,y=Y+Math.sin(a)*r*(.65+.4*random())
+     if(cluster){c.fillStyle=i%4?'#daf1ff':'#ffde97';c.fillRect(x,y,1.4,1.4)}
+     else glow(x,y,R*(.12+random()*.36),i%3?'#5cbbf622':'#ef638722')
+   }
+   glow(X,Y,.21*R,'#b9eeff')
+ }else{
+   glow(X,Y,R*1.95,sun?col:hole?'#ee732c':'#579eff99')
+   if(sun)for(let i=0;i<1400;i++){const a=random()*tau;glow(X+Math.cos(a)*R,Y+Math.sin(a)*R,R*random()*.29,col+'32')}
+   const n=Math.ceil(R*d),tex=document.createElement('canvas');tex.width=tex.height=2*n
+   const ctx=tex.getContext('2d'),img=ctx.createImageData(2*n,2*n),rgb=col.match(/\w\w/g).map(v=>parseInt(v,16))
+   seed+=o.name.split('').reduce((a,b)=>a+b.charCodeAt(0),0)
+   const grid=Float32Array.from({length:65536},random)
+   function noise(x,y){
+     const a=Math.floor(x),b=Math.floor(y),k=a+256*b,u=x-a,v=y-b
+     return (grid[k&65535]*(1-u)+grid[k+1&65535]*u)*(1-v)+(grid[k+256&65535]*(1-u)+grid[k+257&65535]*u)*v
+   }
+   for(let j=0;j<2*n;j++)for(let i=0;i<2*n;i++){
+     const x=i/n-1,y=j/n-1,z=Math.sqrt(1-x*x-y*y)
+     if(!(z>=0))continue
+     if(o.group==='Objects' && x*x+y*y*1.42>.83+.19*Math.sin(3*Math.atan2(y,x))+.13*noise(x*12,y*12))continue
+     const u=12*Math.atan2(x,z),v=12*Math.asin(y)+x*3
+     const f=noise(u,v)*.32+noise(u*3,v*3)*.25+noise(u*9,v*9)*.22+noise(u*22,v*22)*.21
+     const l=Math.max(.03,z*.67-x*.72-y*.42),k=(j*2*n+i)*4
+     const band=/Giant/.test(o.kind)?Math.sin(v*2+f)*.15:0
+     const base=o.group==='Objects'?[165,151,138]:o.name==='Earth'&&noise(u*.23+f,v*.22)>.57?[119,143,92]:rgb
+     for(let m=0;m<3;m++)img.data[k+m]=hole?3:sun?
+       rgb[m]*(.62+.41*z)+(f-.42)*390+Math.pow(1-z,5)*125:
+       (base[m]*(.5+f+band)+(f>.69?63:0))*l+Math.pow(1-z,4)*[31,94,170][m]+6
+     img.data[k+3]=255
+   }
+   ctx.putImageData(img,0,0);c.drawImage(tex,X-R,Y-R,R*2,R*2)
+   if(hole||o.name==='Saturn')for(let i=0;i<90;i++)ring(R*(1.2+i*.006),'#ffcb8155',.2,-.28,0,Math.PI)
+ }
+ c.strokeStyle='#93dafa';c.beginPath();c.moveTo(X+R*.78,Y-R*.78);c.lineTo(X+R*1.3,Y-R*1.3);c.lineTo(w-20,Y-R*1.3);c.stroke()
+ c.fillStyle='#b4eaff';c.font='12px Consolas,monospace';c.textAlign='right';c.fillText(o.name.toUpperCase(),w-20,Y-R*1.3-7,w*.43)
+}
+search()
+new ResizeObserver(draw).observe($('space'))
+</script></html>
+

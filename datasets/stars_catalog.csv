@@ -1,0 +1,28 @@
+Name,Category,Spectral_Class,Constellation,Gal_Lon_deg,Gal_Lat_deg,Distance_ly,Mass_Msun,Radius_Rsun,Temp_K,Luminosity_Lsun,Apparent_Mag,Notes
+Sol (Sun),Main Sequence Star,G2V,N/A,0.0,0.0,0.0000158,1.00,1.00,5778,1.00,-26.74,Central G2V star of the Solar System; 1.00 AU reference.
+Proxima Centauri,Red Dwarf (Flare Star),M5.5Ve,Centaurus,313.92,-1.93,4.246,0.122,0.154,3042,0.0017,11.13,Nearest known star to the Sun; hosts Proxima Centauri b.
+Alpha Centauri A,Main Sequence Star,G2V,Centaurus,315.73,-0.68,4.344,1.079,1.217,5790,1.519,-0.01,Primary component of the Alpha Centauri triple system.
+Alpha Centauri B,Main Sequence Star,K1V,Centaurus,315.73,-0.68,4.344,0.909,0.859,5260,0.500,1.33,Orange main-sequence companion to Alpha Centauri A.
+Barnard's Star,Red Dwarf,M4.0Ve,Ophiuchus,31.01,14.07,5.963,0.144,0.196,3134,0.0035,9.51,Highest known proper motion of any star (10.39 arcsec/yr).
+Wolf 359,Red Dwarf (Flare Star),M6.0V,Leo,244.08,56.11,7.856,0.090,0.160,2800,0.0010,13.54,One of the faintest and lowest-mass stars in the solar neighborhood.
+Sirius A,Main Sequence Star,A1V,Canis Major,227.23,-8.89,8.60,2.063,1.711,9940,25.4,-1.46,Brightest star in Earth's night sky.
+Sirius B,White Dwarf,DA2,Canis Major,227.23,-8.89,8.60,1.018,0.0084,25000,0.056,8.44,Electron-degenerate carbon-oxygen white dwarf companion to Sirius A.
+Epsilon Eridani,Main Sequence Star,K2V,Eridanus,195.85,-48.05,10.48,0.820,0.735,5084,0.340,3.73,Young nearby K-dwarf surrounded by a debris disk and exoplanet AEgir.
+Tau Ceti,Main Sequence Star,G8V,Cetus,173.10,-73.44,11.91,0.783,0.793,5344,0.488,3.50,Metal-poor Sun-like star with a multi-planet candidate system.
+TRAPPIST-1,Ultra-Cool Red Dwarf,M8V,Aquarius,69.71,-56.63,40.66,0.089,0.119,2566,0.00055,18.80,Hosts seven temperate Earth-sized terrestrial planets (b through h).
+Vega,Main Sequence Star,A0Va,Lyra,67.45,19.24,25.04,2.135,2.362,9602,40.12,0.03,Zero-point photometric standard; rapid rotator with a debris disk.
+Arcturus,Red Giant,K1.5III,Bootes,15.14,69.11,36.7,1.08,25.4,4286,170.0,-0.05,Brightest star in the northern celestial hemisphere.
+Aldebaran,Red Giant,K5III,Taurus,180.97,-20.25,65.3,1.16,45.1,3910,439.0,0.86,Orange giant lying in the line of sight of the Hyades cluster.
+Altair,Main Sequence Star,A7V,Aquila,47.74,-8.91,16.73,1.86,1.63,7550,10.6,0.76,Rapidly rotating star (period ~8.9 hr) flattened at the poles.
+Polaris,Cepheid Supergiant,F7Ib,Ursa Minor,123.28,26.46,433.0,5.4,37.5,6015,1260.0,1.98,Northern Pole Star and closest classical Cepheid variable.
+Betelgeuse,Red Supergiant,M1-M2Ia-ab,Orion,199.79,-8.96,548.0,16.5,764.0,3600,126000.0,0.50,Evolved red supergiant nearing core-collapse supernova stage.
+Rigel,Blue Supergiant,B8Ia,Orion,209.24,-25.25,863.0,21.0,78.9,12100,120000.0,0.13,Luminous blue supergiant dominating the Orion OB1 association.
+Antares,Red Supergiant,M1.5Iab,Scorpius,351.95,15.06,550.0,12.0,680.0,3660,75900.0,0.96,Red supergiant heart of Scorpius with a B2.5V companion.
+Deneb,Blue-White Supergiant,A2Ia,Cygnus,84.28,2.00,2615.0,19.0,203.0,8525,196000.0,1.25,One of the most intrinsically luminous stars in the Milky Way.
+Kepler-186,Red Dwarf,M1V,Cygnus,76.33,9.62,579.0,0.544,0.523,3755,0.055,14.62,"Host of Kepler-186f, the first validated Earth-size habitable-zone planet."
+Vela Pulsar,Neutron Star (Pulsar),PSR,Vela,263.55,-2.79,959.0,1.40,0.000017,650000,0.10,23.6,11.2 Hz pulsar embedded in the Vela Supernova Remnant.
+Crab Pulsar,Neutron Star (Pulsar),PSR,Taurus,184.56,-5.78,6500.0,1.40,0.000015,1600000,1.0,16.5,30.2 Hz young pulsar powering the Crab Nebula (SN 1054).
+HESS J1731-347,Quark Star Candidate,CCO / Strange Star,Scorpius,353.57,-0.62,10400.0,0.77,0.000015,1780000,0.5,24.0,Low-mass ultra-compact central object inside SNR G353.6-00.7.
+PSR J0740+6620,Massive Millisecond Pulsar,MSP,Camelopardalis,149.73,29.60,3718.0,2.08,0.000018,500000,0.05,25.0,2.08 M_sun pulsar anchoring the high-mass nuclear EoS ceiling.
+Cygnus X-1,Stellar Black Hole Binary,O9.7Iab + BH,Cygnus,71.33,3.07,7200.0,21.2,0.000090,31000,300000.0,8.95,Accreting 21.2 M_sun black hole orbiting an O-type supergiant.
+Sagittarius A*,Supermassive Black Hole,SMBH,Sagittarius,359.94,-0.046,26670.0,4150000.0,17.6,0,100.0,99.0,4.15 million M_sun black hole at the Galactic Center of the Milky Way.

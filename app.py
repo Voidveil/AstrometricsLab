@@ -1,0 +1,383 @@
+import os
+from datetime import datetime, timezone
+import numpy as np
+import pandas as pd
+import plotly.graph_objects as go
+import plotly.express as px
+import streamlit as st
+
+from lcars_theme import LCARS_CSS
+from lab_logger import LOG_DIR, log_lab_telemetry, list_lab_logs, read_log_tail
+from astrometrics_core import (
+    QUARKIE_PHYSICS_AVAILABLE,
+    load_astrometrics_datasets,
+    galactic_to_galactocentric_xyz,
+    compute_relativistic_transit,
+    generate_spiral_arms_xyz,
+    search_stars_and_planets,
+    analyze_singularity_or_compact_star,
+)
+
+st.set_page_config(
+    page_title="Astrometrics Lab | Stellar & Planetary Observatory",
+    page_icon="🔭",
+    layout="wide",
+    initial_sidebar_state="expanded" if "analysis" in st.query_params else "collapsed",
+)
+if "updates" in st.query_params:
+    import refresh
+    from threading import Lock
+
+    @st.cache_resource
+    def update_lock():
+        return Lock()
+
+    st.title("Astrometrics • Catalog updates")
+    st.markdown('[Return to Astrometrics](./)')
+    st.caption("Refresh the local snapshot from NASA, JPL and OpenNGC. Reload the console after updating.")
+    sources = {"pscomppars":"Confirmed planets", "toi":"TESS detections", "cumulative":"Kepler detections", "NGC":"Deep sky", "JPL":"Small bodies"}
+    selected = st.multiselect("Sources",list(sources),default=list(sources),format_func=sources.get)
+    for key,label in sources.items():
+        file = refresh.small_bodies.TARGET if key=="JPL" else refresh.ROOT/(key+".csv.gz")
+        st.write(label+" · "+datetime.fromtimestamp(file.stat().st_mtime, timezone.utc).strftime("%Y-%m-%d %H:%M UTC"))
+    if st.button("Refresh selected catalogs",disabled=not selected):
+        with update_lock():
+            for table in selected:
+                with st.spinner("Fetching "+sources[table]):
+                    if refresh.refresh(table):
+                        st.success(sources[table]+" updated")
+                    else:
+                        st.warning(sources[table]+" unavailable or invalid. Previous data retained.")
+    st.stop()
+
+if "analysis" not in st.query_params:
+    import catalog
+
+    @st.cache_resource(max_entries=1, show_spinner="Loading astrometric records…")
+    def build_console(version):
+        return catalog.console()
+
+    files = [catalog.ROOT / "console.html", catalog.ROOT / "catalog.py", *catalog.DATA.glob("*.gz"), *catalog.DATA.glob("*.csv")]
+    version = tuple(f.stat().st_mtime_ns for f in files)
+    st.markdown("""<style>
+    header, [data-testid="stSidebar"] {display:none!important}
+    .block-container {padding:0!important;max-width:none!important}
+    [data-testid="stVerticalBlock"] {gap:0!important}
+    iframe {height:100dvh!important;display:block;border:none}
+    </style>""", unsafe_allow_html=True)
+    st.iframe(build_console(version),height=800,alt="Astrometrics catalog")
+    st.stop()
+
+st.sidebar.markdown('<a href="?" target="_self">← Return to Astrometrics</a>',unsafe_allow_html=True)
+st.markdown(LCARS_CSS, unsafe_allow_html=True)
+
+stars_df, planets_df, compact_df = load_astrometrics_datasets()
+utc_now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+if "astro_logs" not in st.session_state:
+    st.session_state.astro_logs = []
+    init_msg = f"Astrometrics Lab initialized ({utc_now}). Catalogs: {len(stars_df)} stars, {len(planets_df)} planets/exoplanets, {len(compact_df)} compact objects."
+    st.session_state.astro_logs.append(f"{datetime.now().strftime('%Y-%m-%d %H:%M:%S')} | BOOT    | {init_msg}")
+    log_lab_telemetry("BOOT", init_msg)
+
+
+def record_lab_event(subsystem, msg, payload=None, level="INFO"):
+    ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    st.session_state.astro_logs.append(f"{ts} | {subsystem:<7} | {msg}")
+    log_lab_telemetry(subsystem, msg, payload=payload, level=level)
+
+
+# Sidebar: LCARS Control Console
+with st.sidebar:
+    st.markdown("### 🔭 LCARS ASTROMETRICS")
+    st.caption("Stellar, Planetary & Relativistic Observatory")
+
+    search_query = st.text_input("Search reference sample", placeholder="e.g. TRAPPIST, Sirius, Mars, Pulsar...")
+    filt_stars, filt_planets = search_stars_and_planets(search_query, stars_df, planets_df)
+    st.caption(f"Matches: **{len(filt_stars)}** stars • **{len(filt_planets)}** planets")
+
+    st.divider()
+    st.subheader("3D Trajectory & Transit")
+    star_names = stars_df["Name"].tolist()
+    origin_name = st.selectbox("Origin Star", star_names, index=0)
+    dest_name = st.selectbox("Target Star", star_names, index=min(10, len(star_names) - 1))
+    beta_c = st.slider("Relativistic Speed (v / c)", 0.001, 0.99, 0.10, step=0.01)
+
+    st.divider()
+    st.subheader("Stellar Category Filter")
+    all_cats = sorted(stars_df["Category"].unique().tolist())
+    cat_filter = st.multiselect("Visible Star Categories", all_cats, default=all_cats)
+
+# Top LCARS Header Banner
+st.markdown(f"""
+<div class="lcars-header">
+    <div class="lcars-header-inner">
+        <div>
+            <div class="lcars-title">ASTROMETRICS LAB • STELLAR & PLANETARY OBSERVATORY</div>
+            <div class="lcars-subtitle">Galactic Cartography • Star & Exoplanet Catalogs • Relativistic Astrophysics</div>
+        </div>
+        <div class="lcars-pill">LIVE • {utc_now}</div>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+# Compute active trajectory metrics
+orig_row = stars_df[stars_df["Name"] == origin_name].iloc[0]
+dest_row = stars_df[stars_df["Name"] == dest_name].iloc[0]
+ox, oy, oz = galactic_to_galactocentric_xyz(orig_row["Gal_Lon_deg"], orig_row["Gal_Lat_deg"], orig_row["Distance_ly"])
+dx, dy, dz = galactic_to_galactocentric_xyz(dest_row["Gal_Lon_deg"], dest_row["Gal_Lat_deg"], dest_row["Distance_ly"])
+route_dist_ly = float(np.sqrt((dx - ox) ** 2 + (dy - oy) ** 2 + (dz - oz) ** 2))
+transit = compute_relativistic_transit(route_dist_ly, beta_c=beta_c)
+
+if st.session_state.get("last_route_sig") != (origin_name, dest_name, beta_c):
+    st.session_state.last_route_sig = (origin_name, dest_name, beta_c)
+    record_lab_event(
+        "TRANSIT",
+        f"Plotted {origin_name} -> {dest_name} ({transit['distance_ly']:,.2f} ly at {beta_c:.2f}c, Earth ETA {transit['earth_years']:.2f} yr)",
+        payload=transit,
+    )
+
+k1, k2, k3, k4 = st.columns(4)
+k1.metric("Cataloged Stars / Planets", f"{len(stars_df)} / {len(planets_df)}", f"{len(compact_df)} Relativistic Compact Objects")
+k2.metric("Origin -> Target Distance", f"{transit['distance_ly']:,.2f} ly", f"{origin_name} -> {dest_name}")
+k3.metric("Relativistic Transit (Earth / Ship)", f"{transit['earth_years']:.2f} / {transit['ship_years']:.2f} yr", f"v = {beta_c:.2f}c (γ = {transit['gamma']:.3f})")
+k4.metric("Target Spectral / Temp", f"{dest_row['Spectral_Class']}", f"T_eff = {dest_row['Temp_K']:,.0f} K")
+
+tab_stars, tab_planets, tab_gal, tab_sky, tab_compact, tab_log = st.tabs([
+    "⭐ Stars & H-R Diagram",
+    "🪐 Planets & Exoplanets",
+    "🌌 3D Milky Way Cartography",
+    "🗺️ All-Sky Galactic Map",
+    "⚛️ Compact Objects & TOV",
+    "📡 Telemetry & Logs",
+])
+
+with tab_stars:
+    st.subheader("Reference Stellar Catalog & Hertzsprung–Russell (H-R) Diagram")
+    vis_stars_hr = filt_stars[filt_stars["Category"].isin(cat_filter)].copy()
+    hr_plot_df = vis_stars_hr[(vis_stars_hr["Temp_K"] > 0) & (vis_stars_hr["Luminosity_Lsun"] > 0)].copy()
+
+    if not hr_plot_df.empty:
+        fig_hr = px.scatter(
+            hr_plot_df,
+            x="Temp_K",
+            y="Luminosity_Lsun",
+            color="Category",
+            size=np.clip(np.log10(hr_plot_df["Radius_Rsun"].clip(lower=1e-5) + 1.0) * 14 + 6, 6, 36),
+            hover_name="Name",
+            hover_data=["Spectral_Class", "Mass_Msun", "Radius_Rsun", "Distance_ly", "Constellation"],
+            log_x=True,
+            log_y=True,
+            title="Hertzsprung–Russell Diagram (Effective Temperature vs. Luminosity)",
+        )
+        fig_hr.update_xaxes(autorange="reversed", title="Surface Temperature T_eff (K)")
+        fig_hr.update_yaxes(title="Luminosity (L / L_sun)")
+        fig_hr.update_layout(template="plotly_dark", paper_bgcolor="#0a0e1a", plot_bgcolor="#05070d", height=460)
+        st.plotly_chart(fig_hr, width="stretch")
+
+    st.caption("Click any row in the table below (or use the picker) to inspect full stellar parameters.")
+    sel_star_tbl = st.dataframe(vis_stars_hr, width="stretch", on_select="rerun", selection_mode="single-row", key="star_tbl_sel")
+    s_rows = sel_star_tbl.selection.rows if sel_star_tbl and hasattr(sel_star_tbl, "selection") else []
+    if vis_stars_hr.empty:
+        st.info("No matching reference records. Clear the search or filters.")
+    else:
+        star_list = vis_stars_hr["Name"].tolist()
+        picked_star = st.selectbox("Inspect Star Dossier:", star_list, index=(s_rows[0] if s_rows and s_rows[0] < len(star_list) else 0))
+        s_row = stars_df[stars_df["Name"] == picked_star].iloc[0]
+
+        st.markdown(f"""
+        <div class="lcars-card">
+            <h4 style="margin:0 0 6px 0; color:#ff9900;">⭐ {s_row['Name']} — {s_row['Category']} ({s_row['Spectral_Class']})</h4>
+            <p style="margin:0; color:#cbd5e1;">{s_row['Notes']}</p>
+        </div>
+        """, unsafe_allow_html=True)
+        sc1, sc2, sc3, sc4 = st.columns(4)
+        sc1.metric("Mass & Radius", f"{s_row['Mass_Msun']:.3g} M☉", f"R = {s_row['Radius_Rsun']:.4g} R☉")
+        sc2.metric("Temperature & Luminosity", f"{s_row['Temp_K']:,.0f} K", f"L = {s_row['Luminosity_Lsun']:.4g} L☉")
+        sc3.metric("Distance & Constellation", f"{s_row['Distance_ly']:,.3g} ly", f"Constellation: {s_row['Constellation']}")
+        sc4.metric("Galactic Coordinates", f"l = {s_row['Gal_Lon_deg']:.2f}°", f"b = {s_row['Gal_Lat_deg']:.2f}° | Mag: {s_row['Apparent_Mag']}")
+
+with tab_planets:
+    st.subheader("Solar System & Confirmed Exoplanet Catalog")
+    sys_filter = st.radio("Filter Planetary System:", ["All Planets", "Solar System Only", "Exoplanets Only"], horizontal=True)
+    vis_p = filt_planets.copy()
+    if sys_filter == "Solar System Only":
+        vis_p = vis_p[vis_p["System_Type"] == "Solar System"]
+    elif sys_filter == "Exoplanets Only":
+        vis_p = vis_p[vis_p["System_Type"] == "Exoplanet"]
+
+    if not vis_p.empty:
+        fig_pl = px.scatter(
+            vis_p,
+            x="Eq_Temp_K",
+            y="Radius_Rearth",
+            size="ESI",
+            color="Planet_Type",
+            symbol="System_Type",
+            hover_name="Name",
+            hover_data=["Host_Star", "Distance_ly", "Orbital_Period_d", "Mass_Mearth", "ESI"],
+            log_x=True,
+            title="Planetary Equilibrium Temperature vs. Radius (Bubble Size = Earth Similarity Index)",
+        )
+        fig_pl.add_vrect(x0=180, x1=310, fillcolor="#10b981", opacity=0.12, line_width=0, annotation_text="Temperate Habitable Zone")
+        fig_pl.update_layout(template="plotly_dark", paper_bgcolor="#0a0e1a", plot_bgcolor="#05070d", height=460)
+        st.plotly_chart(fig_pl, width="stretch")
+
+    sel_p_tbl = st.dataframe(vis_p, width="stretch", on_select="rerun", selection_mode="single-row", key="planet_tbl_sel")
+    p_rows = sel_p_tbl.selection.rows if sel_p_tbl and hasattr(sel_p_tbl, "selection") else []
+    if vis_p.empty:
+        st.info("No matching reference records. Clear the search or filters.")
+    else:
+        p_list = vis_p["Name"].tolist()
+        picked_planet = st.selectbox("Inspect Planet Dossier:", p_list, index=(p_rows[0] if p_rows and p_rows[0] < len(p_list) else 0))
+        p_row = planets_df[planets_df["Name"] == picked_planet].iloc[0]
+
+        st.markdown(f"""
+        <div class="lcars-card">
+            <h4 style="margin:0 0 6px 0; color:#9999ff;">🪐 {p_row['Name']} — {p_row['Planet_Type']} (Host: {p_row['Host_Star']})</h4>
+            <p style="margin:0; color:#cbd5e1;">{p_row['Notes']}</p>
+        </div>
+        """, unsafe_allow_html=True)
+        pc1, pc2, pc3, pc4 = st.columns(4)
+        g_surf = float(p_row["Mass_Mearth"]) / max(float(p_row["Radius_Rearth"]) ** 2, 0.01)
+        pc1.metric("Radius & Mass", f"{p_row['Radius_Rearth']:.3g} R⊕", f"Mass: {p_row['Mass_Mearth']:.3g} M⊕")
+        pc2.metric("Surface Gravity & ESI", f"{g_surf:.2f} g", f"ESI: {p_row['ESI']:.2f}")
+        pc3.metric("Orbit & Period", f"{p_row['Semi_Major_AU']:.3g} AU", f"Period: {p_row['Orbital_Period_d']:,.2f} days")
+        pc4.metric("Temp & Distance", f"{p_row['Eq_Temp_K']:.0f} K", f"{p_row['Distance_ly']:,.3g} ly ({p_row['Discovery_Method']})")
+
+with tab_gal:
+    st.subheader("3D Milky Way Galactocentric Cartography")
+    vis_3d = stars_df[stars_df["Category"].isin(cat_filter)].copy()
+    sx, sy, sz = galactic_to_galactocentric_xyz(vis_3d["Gal_Lon_deg"], vis_3d["Gal_Lat_deg"], vis_3d["Distance_ly"])
+    vis_3d["X_ly"] = sx
+    vis_3d["Y_ly"] = sy
+    vis_3d["Z_ly"] = sz
+
+    fig_gal = go.Figure()
+    for arm_name, ax, ay, az in generate_spiral_arms_xyz():
+        fig_gal.add_trace(go.Scatter3d(
+            x=ax, y=ay, z=az, mode="markers", name=arm_name,
+            marker=dict(size=1.8, color="#334155", opacity=0.45),
+            hoverinfo="skip", showlegend=False,
+        ))
+
+    fig_gal.add_trace(go.Scatter3d(
+        x=vis_3d["X_ly"], y=vis_3d["Y_ly"], z=vis_3d["Z_ly"],
+        mode="markers+text", name="Cataloged Stars",
+        text=vis_3d["Name"],
+        textposition="top center",
+        textfont=dict(size=9, color="#ff9900"),
+        marker=dict(size=6, color="#38bdf8", line=dict(color="#ffffff", width=0.6)),
+        customdata=np.stack([vis_3d["Category"], vis_3d["Spectral_Class"], vis_3d["Distance_ly"]], axis=-1),
+        hovertemplate="<b>%{text}</b><br>%{customdata[0]} (%{customdata[1]})<br>Dist from Sol: %{customdata[2]:,.2f} ly<extra></extra>",
+    ))
+
+    fig_gal.add_trace(go.Scatter3d(
+        x=[ox, dx], y=[oy, dy], z=[oz, dz],
+        mode="lines", name=f"Transit Vector ({beta_c:.2f}c)",
+        line=dict(color="#ff3366", width=5, dash="dash"),
+    ))
+
+    fig_gal.update_layout(
+        title="Galactocentric 3D Map (Sagittarius A* at [0,0,0] • Sol at [-26,670, 0, 0] ly)",
+        scene=dict(
+            xaxis=dict(title="X (ly)", backgroundcolor="#05070d", gridcolor="#1e293b"),
+            yaxis=dict(title="Y (ly)", backgroundcolor="#05070d", gridcolor="#1e293b"),
+            zaxis=dict(title="Z (ly)", backgroundcolor="#05070d", gridcolor="#1e293b", range=[-12000, 12000]),
+            aspectmode="data",
+        ),
+        template="plotly_dark", paper_bgcolor="#0a0e1a", height=580,
+        margin=dict(l=0, r=0, t=45, b=0),
+    )
+    st.plotly_chart(fig_gal, width="stretch")
+
+with tab_sky:
+    st.subheader("All-Sky Galactic Coordinate Projection (Mollweide)")
+    vis_sky = stars_df[stars_df["Category"].isin(cat_filter)].copy()
+    lon_wrap = ((vis_sky["Gal_Lon_deg"] + 180.0) % 360.0) - 180.0
+    fig_moll = go.Figure()
+    fig_moll.add_trace(go.Scattergeo(
+        lon=lon_wrap, lat=vis_sky["Gal_Lat_deg"],
+        mode="markers+text",
+        text=vis_sky["Name"],
+        textposition="top center",
+        textfont=dict(size=9, color="#ff9900"),
+        marker=dict(
+            size=9,
+            color=np.log10(vis_sky["Distance_ly"].clip(lower=1e-4) + 1.0),
+            colorscale="Viridis",
+            showscale=True,
+            colorbar=dict(title="log₁₀(Dist ly)"),
+        ),
+        hovertemplate="<b>%{text}</b><br>Gal l=%{lon:.2f}°, b=%{lat:.2f}°<extra></extra>",
+    ))
+    fig_moll.update_geos(
+        projection_type="mollweide", showcoastlines=False, showland=False,
+        bgcolor="#05070d",
+        lataxis=dict(showgrid=True, gridcolor="#1e293b", dtick=30),
+        lonaxis=dict(showgrid=True, gridcolor="#1e293b", dtick=30),
+    )
+    fig_moll.update_layout(
+        title="Galactic Sky Map (Reference stars and compact objects)",
+        template="plotly_dark", paper_bgcolor="#0a0e1a", height=520,
+        margin=dict(l=10, r=10, t=45, b=10),
+    )
+    st.plotly_chart(fig_moll, width="stretch")
+
+with tab_compact:
+    st.subheader("Relativistic Compact Objects & TOV Equation of State Scan")
+    sel_anom = st.selectbox("Select Compact Object:", compact_df["Object_ID"].tolist())
+    a_row = compact_df[compact_df["Object_ID"] == sel_anom].iloc[0]
+    res = analyze_singularity_or_compact_star(a_row["Mass_Msun"], a_row["Radius_km"], a_row["Category"])
+
+    ac1, ac2, ac3, ac4 = st.columns(4)
+    ac1.metric("Object Mass", f"{a_row['Mass_Msun']:,.2f} M☉", a_row["Category"])
+    ac2.metric("Schwarzschild Radius R_s", f"{res['schwarzschild_km']:,.3f} km", f"Photon Sphere: {res['photon_sphere_km']:,.3f} km")
+    ac3.metric("Gravitational Redshift z", f"{res['grav_redshift_z']:.4f}", f"Compactness: {res['compactness']:.4f}")
+    ac4.metric("Tidal Gradient (1m span)", f"{res['tidal_gradient_g_m']:,.2e} g/m", f"Shear: {a_row['Gravimetric_Shear']}")
+
+    if not res["tov_df"].empty:
+        st.info(f"Quarkie Relativistic TOV Engine linked (`QUARKIE_PHYSICS_AVAILABLE={QUARKIE_PHYSICS_AVAILABLE}`): Overlaying CFL Strange Quark Star stability curve.")
+        tov_df = res["tov_df"]
+        stable_tov = tov_df[tov_df["Stable"]]
+        fig_tov = go.Figure()
+        fig_tov.add_trace(go.Scatter(x=stable_tov["Radius_km"], y=stable_tov["Mass_Msun"], mode="lines", name="CFL Quark EoS", line=dict(color="#ff9900", width=3.5)))
+        fig_tov.add_trace(go.Scatter(x=[a_row["Radius_km"]], y=[a_row["Mass_Msun"]], mode="markers", name=sel_anom, marker=dict(size=14, color="#38bdf8", symbol="star")))
+        fig_tov.update_layout(title=f"TOV Mass–Radius Comparison for {sel_anom}", xaxis_title="Radius (km)", yaxis_title="Mass (M☉)", template="plotly_dark", paper_bgcolor="#0a0e1a", plot_bgcolor="#05070d", height=400)
+        st.plotly_chart(fig_tov, width="stretch")
+
+    elif not QUARKIE_PHYSICS_AVAILABLE:
+        st.caption("The optional Quarkie TOV overlay requires the sibling Quarkie project. Compactness and radius calculations run independently.")
+    st.dataframe(compact_df, width="stretch")
+
+with tab_log:
+    st.subheader("Astrometrics Telemetry & Persistent Log Archive")
+    log_txt = "\n".join(st.session_state.astro_logs)
+    cl1, cl2, cl3 = st.columns(3)
+    with cl1:
+        st.download_button(
+            "⬇️ Download Session Log (.log)",
+            data=log_txt.encode("utf-8"),
+            file_name=f"astrometrics_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log",
+            mime="text/plain",
+            width="stretch",
+        )
+    with cl2:
+        if st.button("💾 Save Session Log to logs/", width="stretch"):
+            out_p = os.path.join(LOG_DIR, f"astrometrics_session_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log")
+            with open(out_p, "w", encoding="utf-8") as f:
+                f.write(log_txt + "\n")
+            st.success(f"Saved log to {out_p}")
+    with cl3:
+        if st.button("🗑️ Clear Console Buffer", width="stretch"):
+            st.session_state.astro_logs = []
+            st.rerun()
+
+    st.text_area("Live LCARS Telemetry Stream", value=log_txt, height=280)
+    recent_files = list_lab_logs(limit=15)
+    if recent_files:
+        st.markdown("#### Persisted Log Files (`astrometrics_lab/logs/`)")
+        st.dataframe(pd.DataFrame(recent_files)[["File", "Size_KB", "Modified"]], width="stretch")
+        sel_file = st.selectbox("Inspect Persisted Log:", [r["File"] for r in recent_files])
+        sel_path = next(r["Path"] for r in recent_files if r["File"] == sel_file)
+        st.code(read_log_tail(sel_path, max_lines=100), language="text")

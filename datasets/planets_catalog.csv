@@ -1,0 +1,25 @@
+Name,Planet_Type,Host_Star,System_Type,Distance_ly,Semi_Major_AU,Orbital_Period_d,Radius_Rearth,Mass_Mearth,Eq_Temp_K,ESI,Discovery_Method,Notes
+Mercury,Terrestrial Planet,Sol (Sun),Solar System,0.0000158,0.387,87.97,0.383,0.055,440,0.60,Prehistoric,Innermost rocky planet with extreme diurnal temperature swings and iron core.
+Venus,Terrestrial Planet,Sol (Sun),Solar System,0.0000158,0.723,224.70,0.949,0.815,232,0.44,Prehistoric,Dense CO2 greenhouse atmosphere (737 K surface) and retrograde rotation.
+Earth,Terrestrial Planet,Sol (Sun),Solar System,0.0000158,1.000,365.25,1.000,1.000,255,1.00,Prehistoric,Reference habitable terrestrial world with liquid surface water and N2-O2 air.
+Mars,Terrestrial Planet,Sol (Sun),Solar System,0.0000158,1.524,686.98,0.532,0.107,210,0.64,Prehistoric,"Cold desert world with thin CO2 atmosphere, polar ice caps, and Olympus Mons."
+Ceres,Dwarf Planet,Sol (Sun),Solar System,0.0000158,2.768,1681.6,0.074,0.00016,167,0.20,1801 (Imaging),Largest body in the main asteroid belt; subsurface brine deposits.
+Jupiter,Gas Giant,Sol (Sun),Solar System,0.0000158,5.204,4332.6,10.97,317.8,110,0.12,Prehistoric,Most massive Solar System planet; strong magnetosphere and Galilean moons.
+Saturn,Gas Giant,Sol (Sun),Solar System,0.0000158,9.582,10759.2,9.14,95.16,81,0.10,Prehistoric,Prominent icy ring system and hydrocarbon-rich moon Titan.
+Uranus,Ice Giant,Sol (Sun),Solar System,0.0000158,19.218,30688.5,3.98,14.54,58,0.08,1781 (Imaging),Extreme 97.8-degree axial tilt; methane-tinted ice giant.
+Neptune,Ice Giant,Sol (Sun),Solar System,0.0000158,30.110,60182.0,3.86,17.15,47,0.07,1846 (Prediction),"Outermost major planet with supersonic winds exceeding 2,000 km/h."
+Pluto,Dwarf Planet,Sol (Sun),Solar System,0.0000158,39.482,90560.0,0.186,0.0022,40,0.05,1930 (Imaging),Kuiper Belt dwarf planet with nitrogen-ice Sputnik Planitia basin.
+Proxima Centauri b,Terrestrial Exoplanet,Proxima Centauri,Exoplanet,4.246,0.0485,11.19,1.03,1.07,234,0.87,Radial Velocity,Nearest known exoplanet to Earth; orbits in the M-dwarf habitable zone.
+TRAPPIST-1 d,Terrestrial Exoplanet,TRAPPIST-1,Exoplanet,40.66,0.0223,4.05,0.788,0.388,288,0.91,Transit,Sub-Earth rocky world on the inner edge of the TRAPPIST-1 habitable zone.
+TRAPPIST-1 e,Terrestrial Exoplanet,TRAPPIST-1,Exoplanet,40.66,0.0293,6.10,0.920,0.692,251,0.95,Transit,Prime temperate rocky exoplanet in the resonant TRAPPIST-1 system.
+TRAPPIST-1 f,Terrestrial Exoplanet,TRAPPIST-1,Exoplanet,40.66,0.0385,9.21,1.045,1.039,219,0.68,Transit,Outer habitable-zone world likely rich in water/ice volatiles.
+LHS 1140 b,Super-Earth / Ocean,LHS 1140,Exoplanet,48.9,0.0946,24.74,1.73,5.60,226,0.78,Transit,JWST observations suggest a nitrogen-rich atmosphere and potential global ocean.
+TOI-700 d,Terrestrial Exoplanet,TOI-700,Exoplanet,101.4,0.163,37.42,1.07,1.25,268,0.93,Transit,TESS-discovered Earth-sized planet inside the conservative habitable zone.
+K2-18 b,Sub-Neptune / Hycean,K2-18,Exoplanet,124.0,0.1429,32.94,2.61,8.63,255,0.73,Transit,JWST detected methane and CO2 in a hydrogen-rich atmosphere.
+Kepler-186 f,Terrestrial Exoplanet,Kepler-186,Exoplanet,579.0,0.432,129.9,1.17,1.40,188,0.64,Transit,First validated Earth-sized planet found in another star's habitable zone.
+Kepler-452 b,Super-Earth,Kepler-452,Exoplanet,1800.0,1.046,384.8,1.63,5.00,265,0.83,Transit,Orbits a G2V solar twin with a 385-day year.
+55 Cancri e,Ultra-Short Lava World,55 Cancri A,Exoplanet,41.0,0.0154,0.74,1.88,8.08,1958,0.22,Radial Velocity,Tidally locked rocky super-Earth with a molten silicate surface.
+51 Pegasi b,Hot Jupiter,51 Pegasi,Exoplanet,50.45,0.0527,4.23,13.5,150.0,1284,0.15,Radial Velocity,First exoplanet discovered around a main-sequence star (1995 Nobel Prize).
+HD 189733 b,Hot Jupiter,HD 189733,Exoplanet,64.5,0.031,2.22,12.7,369.0,1201,0.18,Transit,Deep cobalt-blue gas giant with supersonic silicate-glass winds.
+HD 209458 b,Hot Jupiter,HD 209458,Exoplanet,159.0,0.047,3.52,15.2,220.0,1450,0.16,Transit,First transiting exoplanet observed with an evaporating atmosphere.
+PSR B1257+12 c,Pulsar Planet,PSR B1257+12,Exoplanet,2300.0,0.36,66.54,1.50,4.30,480,0.31,Pulsar Timing,Super-Earth orbiting a millisecond pulsar; bombarded by X-ray/particle wind.

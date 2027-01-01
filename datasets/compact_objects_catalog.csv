@@ -1,0 +1,8 @@
+Object_ID,Category,Mass_Msun,Radius_km,Spin_Hz,Distance_ly,Gravimetric_Shear,Notes
+Sagittarius A*,Supermassive Black Hole,4150000.0,12250000.0,0.0001,26670.0,Extreme,Galactic Center supermassive black hole imaged by the Event Horizon Telescope.
+Cygnus X-1,Stellar Black Hole,21.2,62.6,120.0,7200.0,High,Accreting black hole binary emitting hard X-rays and relativistic jets.
+HESS J1731-347,Strange Quark Star Candidate,0.77,10.4,0.0,10400.0,Elevated,Ultra-compact 0.77 M_sun central compact object inside SNR G353.6-00.7.
+PSR J1748-2446ad,Fastest Millisecond Pulsar,1.40,11.2,716.36,18000.0,Moderate,Fastest known spinning pulsar (716.36 Hz) in globular cluster Terzan 5.
+PSR J0740+6620,Massive Neutron/Quark Star,2.08,12.39,346.53,3718.0,Moderate,2.08 M_sun relativistic pulsar timed by NANOGrav and mapped by NICER.
+SGR 1806-20,Magnetar,1.50,11.5,0.13,50000.0,Extreme,10^15 Gauss magnetar responsible for the 2004 giant gamma-ray flare.
+GW170817 Remnant,Kilonova Merger Site,2.74,12.0,1000.0,130000000.0,Extreme,Binary neutron star merger in NGC 4993 detected by LIGO/Virgo and multi-messenger telescopes.
