@@ -23,6 +23,11 @@ def test_analysis_workspace():
     assert "Earth" in next(s for s in lab.selectbox if s.label=="Inspect Planet Dossier:").options
     assert len(lab.text_area[0].value)>0
     lab.text_input[0].set_value("no_such_object").run()
+    assert "Earth" in next(s for s in lab.selectbox if s.label=="Inspect Planet Dossier:").options
+    lab.text_input[1].set_value("Mars").run()
+    lab.radio[0].set_value("Exoplanets Only").run()
+    assert lab.text_input[1].value==""
+    assert "TRAPPIST-1 e" in next(s for s in lab.selectbox if s.label=="Inspect Planet Dossier:").options
     assert not lab.exception
 
 

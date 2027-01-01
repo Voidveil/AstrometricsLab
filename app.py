@@ -92,11 +92,6 @@ with st.sidebar:
     st.markdown("### 🔭 LCARS ASTROMETRICS")
     st.caption("Stellar, Planetary & Relativistic Observatory")
 
-    search_query = st.text_input("Search reference sample", placeholder="e.g. TRAPPIST, Sirius, Mars, Pulsar...")
-    filt_stars, filt_planets = search_stars_and_planets(search_query, stars_df, planets_df)
-    st.caption(f"Matches: **{len(filt_stars)}** stars • **{len(filt_planets)}** planets")
-
-    st.divider()
     st.subheader("3D Trajectory & Transit")
     star_names = stars_df["Name"].tolist()
     origin_name = st.selectbox("Origin Star", star_names, index=0)
@@ -106,7 +101,7 @@ with st.sidebar:
     st.divider()
     st.subheader("Stellar Category Filter")
     all_cats = sorted(stars_df["Category"].unique().tolist())
-    cat_filter = st.multiselect("Visible Star Categories", all_cats, default=all_cats)
+    cat_filter = st.multiselect("Visible Star Categories", all_cats, placeholder="All categories") or all_cats
 
 # Top LCARS Header Banner
 st.markdown(f"""
@@ -154,6 +149,8 @@ tab_stars, tab_planets, tab_gal, tab_sky, tab_compact, tab_log = st.tabs([
 
 with tab_stars:
     st.subheader("Reference Stellar Catalog & Hertzsprung–Russell (H-R) Diagram")
+    star_search = st.text_input("Search reference stars", placeholder="Sol, Sirius, TRAPPIST…")
+    filt_stars, _ = search_stars_and_planets(star_search, stars_df, planets_df)
     vis_stars_hr = filt_stars[filt_stars["Category"].isin(cat_filter)].copy()
     hr_plot_df = vis_stars_hr[(vis_stars_hr["Temp_K"] > 0) & (vis_stars_hr["Luminosity_Lsun"] > 0)].copy()
 
@@ -199,7 +196,9 @@ with tab_stars:
 
 with tab_planets:
     st.subheader("Solar System & Confirmed Exoplanet Catalog")
-    sys_filter = st.radio("Filter Planetary System:", ["All Planets", "Solar System Only", "Exoplanets Only"], horizontal=True)
+    planet_search = st.text_input("Search reference planets", placeholder="Earth, Mars, TRAPPIST…", key="planet_search")
+    _, filt_planets = search_stars_and_planets(planet_search, stars_df, planets_df)
+    sys_filter = st.radio("Filter Planetary System:", ["All Planets", "Solar System Only", "Exoplanets Only"], horizontal=True, on_change=lambda: st.session_state.update(planet_search=""))
     vis_p = filt_planets.copy()
     if sys_filter == "Solar System Only":
         vis_p = vis_p[vis_p["System_Type"] == "Solar System"]

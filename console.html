@@ -79,8 +79,14 @@ function el(tag,text,cls=''){
  const node=document.createElement(tag);node.textContent=text;node.className=cls;return node
 }
 function button(text,action){const b=el('button',text);b.onclick=action;return b}
+const initialHint=q.placeholder
 for(const label of ['All','Stars','Planets','Objects','Detections','Deep sky','Compact']){
- const b=button(label,()=>{group=label;search()});$('nav').insertBefore(b,$('tools'))
+ const b=button(label,()=>{
+   group=label
+   q.value=''
+   q.placeholder=({All:'Sol, Trappist 1-B, M31…',Stars:'Sol, Sirius, Vega…',Planets:'Mars, Trappist 1-B…',Objects:'Apophis, Halley, 99942…',Detections:'TOI, Kepler, candidate…','Deep sky':'M31, Orion, NGC 224…',Compact:'Sgr A*, pulsar, magnetar…'})[group]
+   search()
+ });$('nav').insertBefore(b,$('tools'))
 }
 function search(){
  const key=norm(q.value).replace(/^(asteroid|comet|galaxy|planet|pulsar)s$/, '$1').replace(/^galaxies$/, 'galaxy')
@@ -110,16 +116,18 @@ function more(){
  }
 }
 list.onscroll=()=>{if(list.scrollHeight-list.scrollTop-list.clientHeight<140)more()}
-function go(o){group='All';q.value=o.name;search();select(o)}
+function go(o){group='All';q.placeholder=initialHint;q.value=o.name;search();select(o)}
 function select(o){
  current=o
- for(const b of list.children)b.classList.toggle('active',o===b.item)
+ for(const b of list.children)b.classList.toggle('active',!!o&&o===b.item)
  const facts=$('facts'),system=$('system')
  facts.replaceChildren();system.replaceChildren();facts.scrollTop=0
  $('sector').textContent=o?.group||'No target'
  $('lock').textContent=o?'◈  Target lock':''
  $('related').textContent='Quick access'
  if(!o){
+  list.append(el('p','No results in '+group+'.'),button('Show all records in this menu',()=>{q.value='';search()}))
+  if(group!=='All')list.append(button('Search all categories',()=>{group='All';q.placeholder=initialHint;search()}))
   facts.append(el('h1','No match'),el('p','Try another designation, or reset to search all categories.'),button('Reset search',reset))
  }else{
   const dl=el('dl','')
@@ -145,7 +153,7 @@ function select(o){
  system.scrollLeft=Math.max(0,(system.querySelector('.active')?.offsetLeft||0)-system.offsetLeft-system.clientWidth/2)
  draw()
 }
-function reset(){group='All';q.value='';search();q.focus()}
+function reset(){group='All';q.placeholder=initialHint;q.value='';search();q.focus()}
 $('reset').onclick=reset;$('clear').onclick=()=>{q.value='';search();q.focus()}
 q.oninput=search
 q.onkeydown=e=>{if(e.key==='Escape')reset();if(e.key==='Enter'&&matches.length)select(matches[0]);if(e.key==='ArrowDown')list.firstChild?.focus()}
