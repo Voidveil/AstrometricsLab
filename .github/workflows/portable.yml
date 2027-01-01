@@ -20,7 +20,7 @@ jobs:
             engine: chromium
           - os: ubuntu-latest
             engine: chromium
-          - os: macos-latest
+          - os: macos-15-intel
             engine: webkit
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
@@ -30,7 +30,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install playwright
-      - run: python -m playwright install --with-deps ${{ matrix.engine }}
+      - run: python -m playwright install ${{ matrix.engine }}
       - name: Open the public release in a browser
         env:
           RELEASE: ${{ inputs.version || github.event.release.tag_name }}
