@@ -1,0 +1,24 @@
+name: Optional Fedcomp installation
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15-intel, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify a clean install, synthesis and repeat click
+        env:
+          ASTROMETRICS_VOICE_HOME: ${{ runner.temp }}/voice-test
+        run: |
+          python -c "import voice_install as v; v.install(v.local_voice.MANAGED, print)"
+          python -c "import local_voice as v, voice_install as i, json, urllib.request as u; s=v.start(); assert s and not i.Installer().start(); req=u.Request(s['endpoint'],data=json.dumps(dict(text='Sol, the Sun, is our home system star.',pace=1.17)).encode(),headers={'X-Voice-Key':s['key']}); clip=u.urlopen(req,timeout=60).read(); assert clip.startswith(b'RIFF') and len(clip)>10000; print('Generated local speech successfully')"
+

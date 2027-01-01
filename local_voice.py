@@ -12,14 +12,26 @@ import wave
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 HOME = Path(os.getenv("LOCALAPPDATA") or Path.home()/".local"/"share") / "AstrometricsLab" / "voice"
-PYTHON = HOME / "engine" / ("Scripts/python.exe" if os.name=="nt" else "bin/python")
-MODEL = HOME / "en_US-fedcomp-medium.onnx"
+HOME = Path(os.getenv("ASTROMETRICS_VOICE_HOME",str(HOME)))
+MANAGED = HOME / "fedcomp-v1"
+EXECUTABLE = Path("engine") / ("Scripts/python.exe" if os.name=="nt" else "bin/python")
+FILENAME = "en_US-fedcomp-medium.onnx"
+
+
+def location():
+    for root in (HOME, MANAGED):
+        if root==MANAGED and not (root/"ready").is_file():
+            continue
+        if all((root/p).is_file() for p in (EXECUTABLE,FILENAME,FILENAME+".json")):
+            return root
+    return None
 
 
 def start():
-    if not all(p.is_file() for p in (PYTHON, MODEL, Path(str(MODEL)+".json"))):
+    root = location()
+    if not root:
         return None
-    proc = subprocess.Popen([str(PYTHON),str(Path(__file__).resolve())],
+    proc = subprocess.Popen([str(root/EXECUTABLE),str(Path(__file__).resolve())],
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
     line = proc.stdout.readline()
@@ -91,7 +103,7 @@ def serve():
                     return self.respond(400)
                 pace = max(.85,min(1.4,float(data["pace"])))
                 if engine is None:
-                    engine = PiperVoice.load(str(MODEL))
+                    engine = PiperVoice.load(str(location()/FILENAME))
                 buf = io.BytesIO()
                 with wave.open(buf,"wb") as wav:
                     engine.synthesize_wav(text,wav,SynthesisConfig(length_scale=pace, noise_scale=.52, noise_w_scale=.44, sentence_silence=.13))
