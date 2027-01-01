@@ -29,6 +29,29 @@ def start():
     return json.loads(line)
 
 
+def master_report(raw):
+    """Preview A's low-cut, presence boost and soft peak control."""
+    import numpy as np
+    try:
+        from scipy.signal import butter, sosfilt, lfilter, iirpeak
+    except ImportError:
+        return raw
+    with wave.open(io.BytesIO(raw),"rb") as wav:
+        rate=wav.getframerate()
+        x=np.frombuffer(wav.readframes(wav.getnframes()),dtype="<i2").astype(float)/32768
+    if not len(x) or not x.any():
+        return raw
+    x=sosfilt(butter(2,[81,min(8650,rate*.46)],fs=rate,btype="bandpass",output="sos"),x)
+    x+=.10*lfilter(*iirpeak(2250,.9,fs=rate),x)
+    x=np.tanh(1.55*x)
+    x*=min(.115/np.sqrt(np.mean(x*x)),.91/np.max(abs(x)))
+    dest=io.BytesIO()
+    with wave.open(dest,"wb") as wav:
+        wav.setparams((1,2,rate,0,"NONE","not compressed"))
+        wav.writeframes((x*32767).astype("<i2").tobytes())
+    return dest.getvalue()
+
+
 def serve():
     from piper_tts import PiperVoice, SynthesisConfig
 
@@ -71,8 +94,8 @@ def serve():
                     engine = PiperVoice.load(str(MODEL))
                 buf = io.BytesIO()
                 with wave.open(buf,"wb") as wav:
-                    engine.synthesize_wav(text,wav,SynthesisConfig(length_scale=pace,sentence_silence=.23))
-                payload = buf.getvalue()
+                    engine.synthesize_wav(text,wav,SynthesisConfig(length_scale=pace, noise_scale=.52, noise_w_scale=.44, sentence_silence=.13))
+                payload = master_report(buf.getvalue())
             except Exception:
                 return self.respond(500)
             try:
@@ -82,6 +105,11 @@ def serve():
 
     with HTTPServer(("127.0.0.1",0),Handler) as server:
         print(json.dumps(dict(endpoint=f"http://127.0.0.1:{server.server_port}/speak",key=token)),flush=True)
+        # Load the optional filter before the watchdog holds the stdin pipe.
+        try:
+            import scipy.signal
+        except ImportError:
+            pass
         def watch_parent():
             sys.stdin.buffer.read()
             server.shutdown()

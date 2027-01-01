@@ -38,8 +38,17 @@ def check(page, path):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.context.set_offline(True)
+    page.add_init_script("""new MutationObserver(()=>{
+        const seal=document.querySelector('#bootScreen svg.seal')
+        if(seal && seal.getBoundingClientRect().height>100 && seal.querySelectorAll('circle').length>50)
+            window.sawBootSeal=true
+    }).observe(document,{childList:true,subtree:true})""")
     page.goto(path.resolve().as_uri())
     expect(page.locator("#facts h1")).to_have_text("Sol (Sun)", timeout=60000)
+    if os.getenv("RELEASE") not in {"v1.0.0","v1.0.1","v1.0.2","v1.1.0","v1.2.0"}:
+        assert page.evaluate("!!window.sawBootSeal"), "Federation emblem missing"
+        expect(page.locator("#bootScreen")).to_have_count(0)
+        print("Federation loading screen OK")
     for label, count in COUNTS.items():
         page.locator("#q").fill("Trappist 1-B")
         page.locator("nav button", has_text=label).click()

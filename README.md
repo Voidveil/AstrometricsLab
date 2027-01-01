@@ -12,7 +12,7 @@ A Voyager-inspired offline astronomy console and companion to Quarkie. Search fo
 
 ## Spoken reports
 
-Select a record and press **Play Audio** in its details. Pause, resume, or stop the report. Changing targets stops the old report. Open **Voice** to preview a voice, set the pace, or choose a recording for the current object. Personal recordings stay in the tab until reload.
+Select a record and press **Play Audio** in its details. Pause, resume, or stop the report. Changing targets stops the old report. The full readout includes classification, host, all listed measurements, notes, aliases, and source. Longer pauses separate sections. Open **Voice** to preview a voice, set the pace, or choose a recording for the current object. Personal recordings stay in the tab until reload.
 
 The standalone HTML uses browser speech. Install a local English voice for offline playback. Browser speech availability varies by platform. The full app also supports an optional local Piper voice. No voice model or recordings are distributed with this project.
 
@@ -20,7 +20,7 @@ The standalone HTML uses browser speech. Install a local English voice for offli
 
 For a compatible model you have permission to use, create a private voice folder under `%LOCALAPPDATA%/AstrometricsLab/voice` on Windows or `~/.local/share/AstrometricsLab/voice` on Linux and macOS. In that folder run `python -m venv engine` and install `piper-tts==1.9.3` using `engine/Scripts/python.exe -m pip install piper-tts==1.9.3` on Windows or `engine/bin/python -m pip install piper-tts==1.9.3` elsewhere.
 
-The [Fedcomp community model](https://github.com/sparky-vision/fedcomp) uses the files `en_US-fedcomp-medium.onnx` and `en_US-fedcomp-medium.onnx.json` beside the engine directory. Set the JSON dataset to `en_US-fedcomp-medium` and the inference length scale to 1.1. Restart the full app. **Measured** uses 1.1, and **Slow** uses 1.28. This community approximation is independent of the original performer. The local service runs on loopback and receives the spoken report in short sections.
+The [Fedcomp community model](https://github.com/sparky-vision/fedcomp) uses the files `en_US-fedcomp-medium.onnx` and `en_US-fedcomp-medium.onnx.json` beside the engine directory. Set the JSON dataset to `en_US-fedcomp-medium` and the inference length scale to 1.1. Restart the full app. **Measured** uses the selected A profile with length scale 1.17. Install scipy in the same voice environment for the optional audio filters. This community approximation is independent of the original performer. The local service runs on loopback and receives the spoken report in short sections.
 
 ## Focus on a star
 
@@ -42,7 +42,7 @@ Download and extract the repository to a writable folder. Install Python 3.10–
 
 ## Update the data
 
-Select **Updates**, choose the feeds and click **Refresh selected catalogs**, then reload the main tab. The app checks each response before replacing the corresponding compressed file. Failed feeds retain their previous snapshot. File dates reflect local downloads or extraction, not observation times. No API keys are required.
+Select **Updates** and click **Sync all sources**, or choose feeds and click **Sync selected**. The optional **Sync on startup** setting runs a background check when the server first opens. Reload the main tab after syncing. The app checks each response before replacing the corresponding compressed file. Failed feeds retain their previous snapshot. File dates reflect local downloads or extraction, not observation times. No API keys are required.
 
 From the project directory, `python refresh.py` fetches all feeds. Run `python catalog.py` to rebuild the portable file from local data. Both scripts use only the Python standard library. To run tests use `python -m pip install -r requirements.txt` followed by `python -m pytest -q`.
 

@@ -25,31 +25,75 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded" if "analysis" in st.query_params else "collapsed",
 )
+import catalog_sync
+
+
+@st.cache_resource(show_spinner=False)
+def sync_manager():
+    return catalog_sync.SyncManager()
+
+
+manager = sync_manager()
 if "updates" in st.query_params:
-    import refresh
-    from threading import Lock
-
-    @st.cache_resource
-    def update_lock():
-        return Lock()
-
     st.caption("Created by [Keegan Budavari](https://github.com/Voidveil) · [Support development on Ko-fi](https://ko-fi.com/keegan666)")
     st.title("Astrometrics • Catalog updates")
-    st.markdown('[Return to Astrometrics](./)')
-    st.caption("Refresh the local snapshot from NASA, JPL and OpenNGC. Reload the console after updating.")
-    sources = {"pscomppars":"Confirmed planets", "toi":"TESS detections", "cumulative":"Kepler detections", "NGC":"Deep sky", "JPL":"Small bodies"}
-    selected = st.multiselect("Sources",list(sources),default=list(sources),format_func=sources.get)
-    for key,label in sources.items():
-        file = refresh.small_bodies.TARGET if key=="JPL" else refresh.ROOT/(key+".csv.gz")
-        st.write(label+" · "+datetime.fromtimestamp(file.stat().st_mtime, timezone.utc).strftime("%Y-%m-%d %H:%M UTC"))
-    if st.button("Refresh selected catalogs",disabled=not selected):
-        with update_lock():
-            for table in selected:
-                with st.spinner("Fetching "+sources[table]):
-                    if refresh.refresh(table):
-                        st.success(sources[table]+" updated")
-                    else:
-                        st.warning(sources[table]+" unavailable or invalid. Previous data retained.")
+    st.markdown("[Return to Astrometrics](./)")
+    st.caption("Sync the five online feeds. Local reference tables and the standalone HTML are unchanged.")
+    sources = catalog_sync.SOURCES
+
+    @st.cache_data(show_spinner=False, max_entries=20)
+    def count(table,version):
+        return catalog_sync.count_rows(table)
+
+    @st.fragment(run_every=2 if manager.read()[0] else None)
+    def controls():
+        busy, status, latest = manager.read()
+        left,right=st.columns(2)
+        with left:
+            selected=st.multiselect("Sources for a partial sync",list(sources),default=list(sources),
+                                    format_func=sources.get,disabled=busy)
+            partial=st.button("Sync selected",disabled=busy or not selected)
+        with right:
+            full=st.button("Sync all sources",type="primary",disabled=busy,width="stretch")
+            auto=st.toggle("Sync on startup",value=manager.automatic,disabled=busy,
+                           help="Runs once when the first page of a new server session opens.")
+            if auto!=manager.automatic:
+                try:
+                    manager.set_startup(auto)
+                except OSError:
+                    st.error("Could not save the startup setting.")
+            st.caption("You can search saved records while the update runs. Reload any open console tab afterward.")
+        if full or partial:
+            manager.start(sources if full else selected)
+            st.rerun()
+        pending=sum(status[t]["state"] in ("Queued","Checking") for t in latest)
+        if busy:
+            st.progress(1-pending/max(1,len(latest)), text=f"Checking sources · {len(latest)-pending} of {len(latest)} finished")
+        elif latest:
+            failed=[sources[t] for t in latest if status[t]["state"]!="Synced"]
+            if failed:
+                st.warning("Previous records retained for "+", ".join(failed)+". You can retry these sources separately.")
+            else:
+                st.success("Sync complete. Reload the console to see the updated records.")
+        rows=[]
+        for key,label in sources.items():
+            info=status.get(key,{})
+            path=catalog_sync.snapshot(key)
+            try:
+                stat=path.stat()
+                size=f"{count(key,stat.st_mtime_ns):,}"
+                modified=datetime.fromtimestamp(stat.st_mtime,timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+            except (OSError,ValueError):
+                size,modified="Unavailable","—"
+            rows.append({"Source":label,"Records":size,"Status":info.get("state","Saved"),
+                         "Last attempt":info.get("time","—"),"Local file":modified})
+        st.dataframe(rows,hide_index=True,width="stretch")
+        if not busy and st.session_state.pop("watching_sync",False):
+            st.rerun()
+        if busy:
+            st.session_state.watching_sync=True
+
+    controls()
     st.stop()
 
 if "analysis" not in st.query_params:
@@ -60,11 +104,11 @@ if "analysis" not in st.query_params:
     def voice_engine():
         return local_voice.start()
 
-    @st.cache_resource(max_entries=1, show_spinner="Loading astrometric records…")
+    @st.cache_resource(max_entries=1, show_spinner=False)
     def build_console(version):
         return catalog.console(voice_service=voice_engine())
 
-    files = [catalog.ROOT / "readout.js", catalog.ROOT / "star_map.js", catalog.ROOT / "console.html", catalog.ROOT / "catalog.py", *catalog.DATA.glob("*.gz"), *catalog.DATA.glob("*.csv")]
+    files = [catalog.ROOT / "loading.html", catalog.ROOT / "readout.js", catalog.ROOT / "star_map.js", catalog.ROOT / "console.html", catalog.ROOT / "catalog.py", *catalog.DATA.glob("*.gz"), *catalog.DATA.glob("*.csv")]
     version = tuple(f.stat().st_mtime_ns for f in files)
     st.markdown("""<style>
     header, [data-testid="stSidebar"] {display:none!important}
@@ -72,7 +116,10 @@ if "analysis" not in st.query_params:
     [data-testid="stVerticalBlock"] {gap:0!important}
     iframe {height:100dvh!important;display:block;border:none}
     </style>""", unsafe_allow_html=True)
-    st.iframe(build_console(version),height=800,alt="Astrometrics catalog")
+    loading=st.empty()
+    loading.iframe((catalog.ROOT/"loading.html").read_text(encoding="utf8"),height=800,alt="Loading Astrometrics Lab")
+    rendered=build_console(version)
+    loading.iframe(rendered,height=800,alt="Astrometrics catalog")
     st.stop()
 
 st.sidebar.markdown('<a href="?" target="_self">← Return to Astrometrics</a>',unsafe_allow_html=True)

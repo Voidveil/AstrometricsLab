@@ -9,6 +9,7 @@ const units={'R⊕':'Earth radii','M⊕':'Earth masses','M☉':'solar masses','R
 function spoken(value){
  return String(value).replace(/Sol \(Sun\)/g,'Sol, the Sun')
   .replace(/TRAPPIST-1\s*([b-h])?\b/gi,(_,letter)=>'Trappist one'+(letter?' '+letter.toUpperCase():''))
+  .replace(/\b(TIC|KIC|Gaia DR3)\s+(\d+)/g,(_,id,num)=>id+' '+num.split('').join(' '))
   .replace(/Sagittarius A\*/g,'Sagittarius A star')
   .replace(/\b(NGC|PSR|TOI|TIC|KIC|HD|IC)(?=[ -])/g,x=>x.split('').join(' '))
   .replace(/([a-z])-(?=\d)/gi,'$1 ')
@@ -16,7 +17,7 @@ function spoken(value){
 }
 function briefing(o){
  const f=o.fields
- const lines=[spoken(o.name)+'. '+o.kind+'.']
+ const lines=[spoken(o.name)+'.','Classification, '+o.kind+'.']
  if(o.host)lines.push('Host star, '+spoken(o.host)+'.')
  const labels={'Equilibrium temp':'Equilibrium temperature','Orbit':'Orbital semi-major axis',
    'Discovery year':'Year of discovery','Mass basis':'Mass determination','Epoch (JD)':'Epoch, Julian date'}
@@ -31,8 +32,24 @@ function briefing(o){
    }
    lines.push(key+', '+text+'.')
  }
- if(o.note)lines.push(spoken(o.note))
+ if(o.note)lines.push('Notes. '+spoken(o.note))
+ const aliases=[...new Set(o.aliases.split('|').map(a=>a.trim()).filter(Boolean))]
+ for(const a of aliases)lines.push('Also listed as, '+spoken(a)+'.')
+ const source=o.source.replace('PSCompPars','composite planetary parameters')
+  .replace('SBDB','Small Body Database').replace('JPL','J P L')
+  .replace('TOI','objects of interest').replace('KOI','objects of interest')
+  .replace('OpenNGC','Open N G C').replace(/[·/]/g,',')
+ lines.push('Source, '+source+'.')
  return lines
+}
+function pauseAfter(lines,index){
+ // index points to the next item. Allow a longer beat between sections.
+ if(index>=lines.length)return 0
+ if(index===1)return 580
+ if(index===2)return 480
+ if(/^(Notes|Source|Distance|Right ascension|Detection|Survey|Orbital period)/.test(lines[index]))return 500
+ if(lines[index].startsWith('Also listed as'))return 360
+ return 290
 }
 function preference(key,value){
  try{
@@ -77,7 +94,7 @@ function audioControls(o){
      available.find(v=>/Victoria|Karen|Hazel|Moira|Linda|Fiona/i.test(v.name))
    const previous=voice.options.length?voice.value:preference('voice')
    voice.replaceChildren(new Option('System'+(preferred?' · '+preferred.name:''),''))
-   if(piper)voice.prepend(new Option('Federation computer · Local Piper','piper'))
+   if(piper)voice.prepend(new Option('Federation computer · A','piper'))
    for(const v of available)voice.add(new Option(v.name,v.voiceURI))
    const saved=previous
    voice.value=available.some(v=>v.voiceURI===saved)?saved:(piper&&saved!==''?'piper':'')
@@ -136,7 +153,7 @@ function audioControls(o){
      return
    }
    const speaker=voices()
-   const lines=sample===true?[spoken(o.name)+'. '+o.kind+'.']:briefing(o)
+   const lines=sample===true?briefing(o).slice(0,2):briefing(o)
    const r={paused:false,index:0,lines,reset,next,failed,utterance:null}
    report=r
    play.textContent='Ⅱ Pause';stop.hidden=false
@@ -151,7 +168,7 @@ function audioControls(o){
    if(piper&&voice.value==='piper'){
      r.audio=new Audio()
      r.controller=new AbortController()
-     const pace={'0.8':1.28,'0.94':1.1,'1':1,'1.15':.9}[rate.value]||1.1
+     const pace={'0.8':1.32,'0.94':1.17,'1':1.04,'1.15':.93}[rate.value]||1.17
      // Render a short introduction first. Prepare one observation ahead.
      async function render(text){
        const response=await fetch(piper.endpoint,{method:'POST',signal:r.controller.signal,
@@ -177,7 +194,7 @@ function audioControls(o){
          if(report===r&&r.index<lines.length)r.upcoming=render(lines[r.index]).catch(()=>null)
        }catch{failed()}
      }
-     r.audio.onended=()=>{speechTimer=setTimeout(advance,200)}
+     r.audio.onended=()=>{speechTimer=setTimeout(advance,pauseAfter(lines,r.index))}
      advance()
      return
    }
@@ -199,7 +216,7 @@ function audioControls(o){
      phrase.onend=()=>{
        if(report!==r)return
        r.utterance=null
-       if(!r.paused)speechTimer=setTimeout(next,r.index===1?480:260)
+       if(!r.paused)speechTimer=setTimeout(next,pauseAfter(lines,r.index))
      }
      try{synth.speak(phrase)}catch{failed()}
    }

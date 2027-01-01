@@ -1,0 +1,109 @@
+<style>
+#bootScreen{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:1vh;padding:3vh 3vw;background:#000;color:#ffbb16;text-align:center;font-family:"Agency FB","Bahnschrift Condensed","Arial Narrow",sans-serif;font-weight:700;text-transform:uppercase;box-sizing:border-box}
+#bootScreen .rail{width:100%;height:3.7vh;display:flex;gap:6px;align-items:stretch;font-size:clamp(12px,2.4vh,24px);line-height:3.7vh;white-space:nowrap}
+#bootScreen .rail:before,#bootScreen .rail:after{content:"";background:#ffdc78;width:5%;border-radius:40px 0 0 40px}
+#bootScreen .rail:after{border-radius:0 40px 40px 0;background:#a18ac7}
+#bootScreen .rail:last-child:after{background:#ffdc78}
+#bootScreen .rail:last-child:before{background:#a18ac7}
+#bootScreen .rail i{background:#9bb5de;flex:1}
+#bootScreen .seal{height:47vh;max-width:76vw;display:block}
+#bootScreen strong{display:block;font:inherit;font-size:clamp(23px,min(9vw,8vh),100px);line-height:1.12}
+#bootScreen .designation{font-size:clamp(15px,min(5vw,4.2vh),54px)}
+#bootScreen #bootStatus{font-size:clamp(14px,min(4.4vw,3vh),34px);letter-spacing:.06em}
+#bootScreen .meter{height:5px;background:#24334f;width:min(72vw,480px);margin:1.6vh auto 0;overflow:hidden}
+#bootScreen #bootFill{display:block;height:100%;width:12%;background:#ffd56d;transition:width .2s ease}
+</style>
+<div id="bootScreen" role="status" aria-live="polite">
+<div class="rail"><i></i></div>
+<svg class="seal" viewBox="-210 -155 420 310" xmlns="http://www.w3.org/2000/svg" aria-label="Federation star field">
+<defs>
+<radialGradient id="skyBlue"><stop stop-color="#274780"/><stop offset=".88" stop-color="#0d2352"/><stop offset="1" stop-color="#04102e"/></radialGradient>
+<linearGradient id="metal" x2="0.8" y2="1"><stop stop-color="#aaa"/><stop offset=".48" stop-color="#fff"/><stop offset="1" stop-color="#707585"/></linearGradient>
+<path id="leaf" d="M-155 2 Q-178 -10 -184 -45 Q-165 -26 -155 -15 Q-149 -31 -136 -41 Q-139 -16 -155 2" fill="url(#metal)"/>
+<g id="sprig"><use href="#leaf" transform="rotate(35)"/><use href="#leaf" transform="rotate(21)"/><use href="#leaf" transform="rotate(7)"/><use href="#leaf" transform="rotate(-7)"/><use href="#leaf" transform="rotate(-21)"/><use href="#leaf" transform="rotate(-35)"/><use href="#leaf" transform="rotate(-49)"/><use href="#leaf" transform="rotate(-63)"/><use href="#leaf" transform="rotate(-77)"/></g>
+<path id="beacon" d="M0 -23 Q3 -4 21 0 Q3 4 0 23 Q-4 4 -21 0 Q-4 -4 0 -23" fill="white"/>
+<filter id="halo" x="-50%" y="-50%" height="200%" width="200%"><feGaussianBlur stdDeviation="3"/></filter>
+<g id="stars" fill="#f1f6ff"><circle cx="1" cy="4" r="2"/>
+<circle cx="33" cy="-91" r="2"/>
+<circle cx="-55" cy="-77" r="5"/>
+<circle cx="-48" cy="36" r="4"/>
+<circle cx="-21" cy="-73" r="2"/>
+<circle cx="-103" cy="47" r="5"/>
+<circle cx="-76" cy="85" r="2"/>
+<circle cx="63" cy="37" r="5"/>
+<circle cx="-65" cy="27" r="5"/>
+<circle cx="-72" cy="37" r="3"/>
+<circle cx="-64" cy="46" r="5"/>
+<circle cx="81" cy="82" r="5"/>
+<circle cx="-58" cy="-42" r="2"/>
+<circle cx="34" cy="56" r="2"/>
+<circle cx="90" cy="-61" r="5"/>
+<circle cx="64" cy="79" r="2"/>
+<circle cx="-73" cy="13" r="3"/>
+<circle cx="68" cy="65" r="4"/>
+<circle cx="-68" cy="57" r="4"/>
+<circle cx="-58" cy="65" r="4"/>
+<circle cx="53" cy="-71" r="4"/>
+<circle cx="96" cy="-43" r="5"/>
+<circle cx="-31" cy="-75" r="5"/>
+<circle cx="57" cy="8" r="3"/>
+<circle cx="92" cy="3" r="5"/>
+<circle cx="71" cy="4" r="2"/>
+<circle cx="78" cy="37" r="4"/>
+<circle cx="-2" cy="53" r="4"/>
+<circle cx="55" cy="84" r="5"/>
+<circle cx="-64" cy="83" r="2"/>
+<circle cx="66" cy="48" r="2"/>
+<circle cx="-41" cy="59" r="2"/>
+<circle cx="-59" cy="-98" r="3"/>
+<circle cx="69" cy="-23" r="3"/>
+<circle cx="-114" cy="-5" r="4"/>
+<circle cx="-21" cy="95" r="2"/>
+<circle cx="36" cy="92" r="5"/>
+<circle cx="-54" cy="100" r="5"/>
+<circle cx="80" cy="-2" r="4"/>
+<circle cx="-7" cy="79" r="4"/>
+<circle cx="-80" cy="-41" r="3"/>
+<circle cx="2" cy="-17" r="5"/>
+<circle cx="86" cy="69" r="5"/>
+<circle cx="11" cy="37" r="4"/>
+<circle cx="-73" cy="-7" r="4"/>
+<circle cx="19" cy="-107" r="4"/>
+<circle cx="-23" cy="-48" r="3"/>
+<circle cx="-9" cy="-106" r="4"/>
+<circle cx="-43" cy="48" r="2"/>
+<circle cx="86" cy="-36" r="3"/>
+<circle cx="-25" cy="56" r="5"/>
+<circle cx="52" cy="-83" r="2"/>
+<circle cx="36" cy="-101" r="3"/>
+<circle cx="-89" cy="50" r="3"/>
+<circle cx="-24" cy="-99" r="3"/>
+<circle cx="-89" cy="0" r="5"/>
+<circle cx="-70" cy="-52" r="5"/>
+<circle cx="-67" cy="-35" r="3"/>
+<circle cx="-102" cy="-22" r="5"/>
+<circle cx="53" cy="45" r="5"/>
+<circle cx="-29" cy="83" r="3"/>
+<circle cx="-51" cy="81" r="2"/>
+<circle cx="14" cy="-8" r="5"/>
+<circle cx="-61" cy="-26" r="2"/>
+<circle cx="-112" cy="7" r="4"/>
+<circle cx="8" cy="-112" r="2"/>
+<circle cx="-44" cy="73" r="5"/>
+<circle cx="5" cy="-89" r="3"/>
+<circle cx="-89" cy="39" r="2"/>
+<circle cx="18" cy="97" r="3"/>
+<circle cx="42" cy="-11" r="3"/>
+<circle cx="69" cy="-39" r="3"/>
+<circle cx="80" cy="-19" r="2"/>
+<circle cx="-81" cy="-21" r="2"/>
+<use href="#beacon" transform="translate(-37 -4) scale(1.28)"/><use href="#beacon" transform="translate(21 -40)"/><use href="#beacon" transform="translate(35 29)"/>
+</g>
+</defs>
+<g transform="translate(0 -10) scale(.88)"><use href="#sprig"/><use href="#sprig" transform="scale(-1 1)"/>
+<circle r="136" fill="none" stroke="#ffdb76" stroke-width="2"/><circle r="130" stroke="#ffdb76" stroke-width="4" fill="url(#skyBlue)"/>
+<use href="#stars" filter="url(#halo)"/><use href="#stars"/></g></svg>
+<div class="designation">United Federation of Planets<strong>Astrometrics Lab</strong></div>
+<div><span id="bootStatus">Loading local catalogs</span><div class="meter"><i id="bootFill"></i></div></div>
+<div class="rail">Display terminal 03 Alpha<i></i></div>
+</div>

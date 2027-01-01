@@ -155,6 +155,7 @@ def console(portable=False, voice_service=None):
     html = html.replace("__STAR_MAP__",script.replace("__REFERENCE_SKY__",json.dumps(sky).replace("<", r"\u003c")))
     html = html.replace("__READOUT__",(ROOT/"readout.js").read_text(encoding="utf8"))
     html = html.replace("__VOICE_SERVICE__",json.dumps(None if portable else voice_service))
+    html = html.replace("__BOOT_SCREEN__",(ROOT/"loading.html").read_text(encoding="utf8"))
     if portable:
         html = html.replace("?analysis=1","https://github.com/Voidveil/AstrometricsLab").replace("Analysis ↗","Full app ↗")
         html = html.replace("?updates=1","https://github.com/Voidveil/AstrometricsLab/releases/latest")
