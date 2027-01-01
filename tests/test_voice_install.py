@@ -1,6 +1,4 @@
 import io
-import json
-from pathlib import Path
 
 import pytest
 
@@ -52,3 +50,9 @@ def test_manual_install_preferred(tmp_path,monkeypatch):
     assert local_voice.location()==tmp_path
     assert not voice_install.Installer().start()
 
+def test_sol_pronunciation():
+    assert local_voice.pronounce("Antares.")=="Ant-air-eez."
+    assert local_voice.pronounce("Sol, the Sun.")=="Sole, the Sun."
+    assert local_voice.pronounce("Solar System")=="Solar System"
+    assert "seven hundred" in local_voice.pronounce("5,778 kelvin")
+    assert local_voice.pronounce("15,778 kelvin")=="15,778 kelvin"

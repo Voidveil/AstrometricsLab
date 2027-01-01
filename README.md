@@ -16,11 +16,13 @@ Select a record and press **Play Audio** in its details. Pause, resume, or stop 
 
 The standalone HTML uses browser speech. Install a local English voice for offline playback. Browser speech availability varies by platform. The full app also supports an optional local Piper voice. No voice model or recordings are distributed with this project.
 
-### Optional local Piper setup
+### Install Fedcomp in one click
 
-For a compatible model you have permission to use, create a private voice folder under `%LOCALAPPDATA%/AstrometricsLab/voice` on Windows or `~/.local/share/AstrometricsLab/voice` on Linux and macOS. In that folder run `python -m venv engine` and install `piper-tts==1.9.3` using `engine/Scripts/python.exe -m pip install piper-tts==1.9.3` on Windows or `engine/bin/python -m pip install piper-tts==1.9.3` elsewhere.
+Run the full app, open **Updates**, and choose **Install Fedcomp**. Keep about 1 GB free for installation. The first setup needs internet access. Once the app reports **Fedcomp installed**, open the console or refresh an existing tab, then select **Voice → Federation computer · A** if you previously chose another voice.
 
-The [Fedcomp community model](https://github.com/sparky-vision/fedcomp) uses the files `en_US-fedcomp-medium.onnx` and `en_US-fedcomp-medium.onnx.json` beside the engine directory. Set the JSON dataset to `en_US-fedcomp-medium` and the inference length scale to 1.1. Restart the full app. **Measured** uses the selected A profile with length scale 1.17. Install scipy in the same voice environment for the optional audio filters. This community approximation is independent of the original performer. The local service runs on loopback and receives the spoken report in short sections.
+The installer downloads the 114 MB [Fedcomp community model](https://github.com/sparky-vision/fedcomp) from the author's Dropbox, checks the archive against the known release, installs Piper and SciPy in a separate Python environment, and tests speech locally. The model stays on your machine. No model or recordings are included in this repository. The standalone HTML uses browser speech and cannot install desktop software.
+
+You can keep using the catalog and browser speech if setup fails. Check connectivity, Python support and free space before retrying. A changed archive requires an updated installer. Existing manual voice installations are preserved. Managed files live under `%LOCALAPPDATA%/AstrometricsLab/voice/fedcomp-v1` on Windows or `~/.local/share/AstrometricsLab/voice/fedcomp-v1` on Linux and macOS.
 
 ## Focus on a star
 

@@ -43,7 +43,7 @@ def records():
             "Mass":number(r["Mass_Msun"], "M☉"), "Radius":number(r["Radius_Rsun"], "R☉"),
             "Distance":"1 AU" if name=="Sol (Sun)" else number(r["Distance_ly"], "ly"),
             "Constellation":r["Constellation"], "Luminosity":number(r["Luminosity_Lsun"], "L☉")},
-            "Sol|Sun|Solar System" if name=="Sol (Sun)" else "", note=r["Notes"])
+            "Sol|Sun|Solar System|Home System Star" if name=="Sol (Sun)" else "", note=r["Notes"])
     for name,r in compact.items():
         add(name,"Compact",r["Category"],{
             "Mass":number(r["Mass_Msun"],"M☉"), "Reference radius":number(r["Radius_km"],"km"),
@@ -61,7 +61,7 @@ def records():
 
     for r in rows("pscomppars"):
         name,host = r["pl_name"],r["hostname"]
-        expanded = {"Proxima Cen":"Proxima Centauri","55 Cnc":"55 Cancri","51 Peg":"51 Pegasi"}.get(host,host)
+        expanded = {"eps Eri":"Epsilon Eridani","Proxima Cen":"Proxima Centauri","55 Cnc":"55 Cancri","51 Peg":"51 Pegasi"}.get(host,host)
         if expanded != host:
             name = expanded + name[len(host):]
             host = expanded
@@ -74,8 +74,10 @@ def records():
                 "Spectral class":r["st_spectype"],"Temperature":number(r["st_teff"],"K"),
                 "Mass":number(r["st_mass"],"M☉"),"Radius":number(r["st_rad"],"R☉"),**sky},
                 ids,source="NASA · PSCompPars")
-        elif ids and not stars[host]["aliases"]:
-            stars[host]["aliases"] = ids
+        aliases = [stars[host]["aliases"], ids]
+        if host != r["hostname"]:
+            aliases.append(r["hostname"])
+        stars[host]["aliases"]="|".join(dict.fromkeys(filter(None,"|".join(aliases).split("|"))))
         add(name,"Planets","Confirmed exoplanet",{
             "Orbital period":number(r["pl_orbper"],"d"),"Orbit":number(r["pl_orbsmax"],"AU"),
             "Radius":number(r["pl_rade"],"R⊕"),"Mass estimate":number(r["pl_bmasse"],"M⊕"),

@@ -94,22 +94,57 @@ if "updates" in st.query_params:
             st.session_state.watching_sync=True
 
     controls()
+
+    import voice_install
+    import local_voice
+
+    @st.cache_resource(show_spinner=False)
+    def voice_installer():
+        return voice_install.Installer()
+
+    installer=voice_installer()
+
+    @st.fragment(run_every=2 if installer.read()[0]=="running" else None)
+    def voice_settings():
+        st.divider()
+        st.subheader("Fedcomp · Optional computer voice")
+        state,percent,message=installer.read()
+        if local_voice.location():
+            st.success("Fedcomp installed · Voice A")
+            st.markdown("Refresh the console and choose **Voice → Federation computer · A** under any target.")
+            st.markdown("[Open Astrometrics Lab](./)")
+        elif state=="running":
+            st.progress(percent,text=message)
+            st.session_state.watching_install=True
+        else:
+            st.caption("Downloads the 114 MB [Fedcomp community model](https://github.com/sparky-vision/fedcomp) from its author and installs Piper and audio filters on this computer. Allow 1 GB of free space. Speech runs locally.")
+            if state=="failed":
+                st.error(message)
+            if st.button("Install Fedcomp" if state!="failed" else "Retry Fedcomp installation", type="primary"):
+                installer.start()
+                st.rerun()
+        if state!="running" and st.session_state.pop("watching_install",False):
+            st.rerun()
+
+    voice_settings()
     st.stop()
 
 if "analysis" not in st.query_params:
     import catalog
     import local_voice
 
-    @st.cache_resource
-    def voice_engine():
-        return local_voice.start()
+    if "voice_reconnect" in st.query_params:
+        import json
+        service = json.dumps(local_voice.start())
+        st.iframe("<script>parent.parent.postMessage({voiceService:"+service+"},parent.location.origin)</script>",height=1)
+        st.stop()
 
     @st.cache_resource(max_entries=1, show_spinner=False)
     def build_console(version):
-        return catalog.console(voice_service=voice_engine())
+        return catalog.console(voice_service=local_voice.start())
 
     files = [catalog.ROOT / "loading.html", catalog.ROOT / "readout.js", catalog.ROOT / "star_map.js", catalog.ROOT / "console.html", catalog.ROOT / "catalog.py", *catalog.DATA.glob("*.gz"), *catalog.DATA.glob("*.csv")]
-    version = tuple(f.stat().st_mtime_ns for f in files)
+    version = (local_voice.location(), *(f.stat().st_mtime_ns for f in files))
     st.markdown("""<style>
     header, [data-testid="stSidebar"] {display:none!important}
     .block-container {padding:0!important;max-width:none!important}

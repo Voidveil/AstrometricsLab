@@ -3,13 +3,14 @@ import atexit
 import io
 import json
 import os
+import re
 from pathlib import Path
 import secrets
 import subprocess
 import sys
 import threading
 import wave
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HOME = Path(os.getenv("LOCALAPPDATA") or Path.home()/".local"/"share") / "AstrometricsLab" / "voice"
 HOME = Path(os.getenv("ASTROMETRICS_VOICE_HOME",str(HOME)))
@@ -27,7 +28,21 @@ def location():
     return None
 
 
+_lock = threading.Lock()
+_process = None
+_endpoint = None
+
+
 def start():
+    global _process, _endpoint
+    with _lock:
+        if _process is not None and _process.poll() is None:
+            return _endpoint
+        return _launch()
+
+
+def _launch():
+    global _process, _endpoint
     root = location()
     if not root:
         return None
@@ -38,7 +53,16 @@ def start():
     if not line:
         return None
     atexit.register(proc.terminate)
-    return json.loads(line)
+    _process, _endpoint = proc, json.loads(line)
+    return _endpoint
+
+
+def pronounce(text):
+    """Piper pronunciation hints leave the displayed report untouched."""
+    text = re.sub(r"\bSol\b","Sole",text)
+    text = re.sub(r"\bAntares\b","Ant-air-eez",text,flags=re.IGNORECASE)
+    text = text.replace("G two V", "gee two vee")
+    return re.sub(r"(?<![0-9,])5,778 kelvin","five thousand, seven hundred seventy eight kelvin",text)
 
 
 def master_report(raw):
@@ -69,6 +93,7 @@ def serve():
 
     token = secrets.token_urlsafe(32)
     engine = None
+    speaking = threading.Lock()
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -102,12 +127,13 @@ def serve():
                 if not isinstance(text,str) or not 0<len(text)<=450:
                     return self.respond(400)
                 pace = max(.85,min(1.4,float(data["pace"])))
-                if engine is None:
-                    engine = PiperVoice.load(str(location()/FILENAME))
-                buf = io.BytesIO()
-                with wave.open(buf,"wb") as wav:
-                    engine.synthesize_wav(text,wav,SynthesisConfig(length_scale=pace, noise_scale=.52, noise_w_scale=.44, sentence_silence=.13))
-                payload = master_report(buf.getvalue())
+                with speaking:
+                    if engine is None:
+                        engine = PiperVoice.load(str(location()/FILENAME))
+                    buf = io.BytesIO()
+                    with wave.open(buf,"wb") as wav:
+                        engine.synthesize_wav(pronounce(text),wav,SynthesisConfig(length_scale=pace, noise_scale=.52, noise_w_scale=.44, sentence_silence=.13))
+                    payload = master_report(buf.getvalue())
             except Exception:
                 return self.respond(500)
             try:
@@ -115,7 +141,7 @@ def serve():
             except (ConnectionAbortedError,ConnectionResetError,BrokenPipeError):
                 pass
 
-    with HTTPServer(("127.0.0.1",0),Handler) as server:
+    with ThreadingHTTPServer(("127.0.0.1",0),Handler) as server:
         print(json.dumps(dict(endpoint=f"http://127.0.0.1:{server.server_port}/speak",key=token)),flush=True)
         # Load the optional filter before the watchdog holds the stdin pipe.
         try:

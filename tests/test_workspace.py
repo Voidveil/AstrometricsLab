@@ -42,3 +42,6 @@ def test_update_ui():
     assert app.button[1].label=="Sync all sources"
     assert not app.button[1].disabled
     assert app.toggle[0].label=="Sync on startup"
+    assert any(b.label=="Install Fedcomp" for b in app.button) or any(
+        "Fedcomp installed" in s.value for s in app.success
+    )

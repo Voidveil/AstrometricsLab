@@ -22,6 +22,15 @@ def test_systems(index):
     assert planet["kind"] == "Confirmed exoplanet"
 
 
+def test_eridani_system(index):
+    hosts = [r for r in index if r["name"] in {"eps Eri", "Epsilon Eridani"}]
+    assert len(hosts) == 1
+    assert "eps Eri" in hosts[0]["aliases"].split("|")
+    planet = next(r for r in index if r["name"] == "Epsilon Eridani b")
+    assert planet["host"] == hosts[0]["name"] == "Epsilon Eridani"
+    assert "eps Eri b" in planet["aliases"].split("|")
+
+
 def test_archive_coverage(index):
     assert len([r for r in index if r["kind"] == "Confirmed exoplanet"]) == sum(
         1 for _ in catalog.rows("pscomppars")

@@ -49,7 +49,13 @@ def check(page, path):
         assert page.evaluate("!!window.sawBootSeal"), "Federation emblem missing"
         expect(page.locator("#bootScreen")).to_have_count(0)
         print("Federation loading screen OK")
-    for label, count in COUNTS.items():
+    counts = COUNTS.copy()
+    if os.getenv("RELEASE") not in {"v1.0.0","v1.0.1","v1.0.2","v1.1.0","v1.2.0","v1.3.0"}:
+        counts.update(All=117292, Stars=4896)
+        page.locator("#q").fill("eps Eri")
+        expect(page.locator("#facts h1")).to_have_text("Epsilon Eridani")
+        expect(page.locator("#system button")).to_have_count(2)
+    for label, count in counts.items():
         page.locator("#q").fill("Trappist 1-B")
         page.locator("nav button", has_text=label).click()
         expect(page.locator("#q")).to_have_value("")
